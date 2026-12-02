@@ -1,7 +1,7 @@
 'use client';
 
 import React, { ReactNode } from 'react';
-import { usePathname } from '@/i18n/routing';
+import { usePathname } from 'next/navigation';
 import { canShowAds } from '@/lib/advertising';
 import AdsenseAd from '@/components/AdsenseAd';
 import RelatedTools from '@/components/sections/RelatedTools';

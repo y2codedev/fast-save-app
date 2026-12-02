@@ -1,5 +1,6 @@
 'use client';
 
+import { Link as SiteLink } from '@/i18n/routing';
 import { useState, useEffect } from 'react';
 import { Cookie, X, Check, ShieldCheck, ExternalLink } from 'lucide-react';
 import { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_KEY } from '@/lib/advertising';
@@ -61,9 +62,9 @@ export default function CookieConsent() {
             With your permission, ConvertAllNow uses Google Analytics and may use Google AdSense advertising.
             Declining keeps those Google scripts disabled. If enabled, Google may use cookies to measure visits
             or personalize ads.{' '}
-            <a href="/privacy" className="text-indigo-600 dark:text-indigo-400 underline hover:text-indigo-700 font-medium">
+            <SiteLink href="/privacy" className="text-indigo-600 dark:text-indigo-400 underline hover:text-indigo-700 font-medium">
               Privacy Policy
-            </a>
+            </SiteLink>
             {' '}·{' '}
             <a
               href="https://myadcenter.google.com/"

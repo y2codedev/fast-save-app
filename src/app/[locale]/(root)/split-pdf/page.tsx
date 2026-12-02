@@ -38,13 +38,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       siteName: 'ConvertAllNow',
       locale: getOgLocale(locale),
       type: 'website',
-      images: [{ url: '/images/split-pdf.png', width: 1200, height: 630, alt: title }],
+      images: [{ url: '/images/home-og.png', width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/images/split-pdf.png'],
+      images: ['/images/home-og.png'],
       creator: '@convertallnow',
       site: '@convertallnow',
     },
@@ -117,7 +117,7 @@ export default async function SplitPdfPage({ params }: { params: Promise<{ local
       'Instant ZIP archive packaging for bulk downloads',
       'Client-side processing with zero server uploads',
     ],
-    screenshot: '/images/split-pdf.png',
+    screenshot: '/images/home-og.png',
   });
 
   const breadcrumbItems = [

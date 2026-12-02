@@ -127,6 +127,7 @@ export default function ArchiveConverter(): React.ReactElement {
       'application/zip': ['.zip'],
       'application/x-zip-compressed': ['.zip'],
     },
+    minSize: 1,
     maxSize: maxFileSizeBytes,
   });
 
@@ -146,7 +147,7 @@ export default function ArchiveConverter(): React.ReactElement {
   const handleConvert = async (): Promise<void> => {
     if (!file) return;
     if (!isBrowserSupported) {
-      setError('{getT("Your browser does not support browser-based archive conversion. Please update your browser and try again.")}');
+      setError(getT("Your browser does not support browser-based archive conversion. Please update your browser and try again."));
       return;
     }
 

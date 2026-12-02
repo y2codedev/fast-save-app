@@ -108,7 +108,7 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
                   Unlock PDF is a specialized client-side tool designed to remove passwords and access restrictions from your PDF documents. If you have the password but are tired of entering it every time you open a document, this tool will strip the security layer and give you a clean, accessible file.
                 </p>
                 <p className="mt-3">
-                  Security is paramount when dealing with encrypted files. That's why our unlocker runs entirely in your web browser. You enter your password locally, the file is decrypted locally, and the new unlocked PDF is generated on your device. We never see your password or your file contents.
+                  Security is paramount when dealing with encrypted files. That&apos;s why our unlocker runs entirely in your web browser. You enter your password locally, the file is decrypted locally, and the new unlocked PDF is generated on your device. We never see your password or your file contents.
                 </p>
               </>
             }

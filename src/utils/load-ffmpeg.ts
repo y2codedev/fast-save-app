@@ -1,14 +1,17 @@
 "use client";
 
 import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { toBlobURL } from '@ffmpeg/util';
+export async function loadMediaEngine(ffmpeg: FFmpeg) {
+  const asset = (name: string) => new URL('/wasm/media/' + name, window.location.origin).href;
+  await ffmpeg.load({
+    classWorkerURL: asset('worker.js'),
+    coreURL: asset('ffmpeg-core.js'),
+    wasmURL: asset('ffmpeg-core.wasm'),
+  });
+}
 
 export default async function loadFfmpeg(): Promise<FFmpeg> {
   const ffmpeg = new FFmpeg();
-  const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.2/dist/umd';
-  await ffmpeg.load({
-    coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-    wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-  });
+  await loadMediaEngine(ffmpeg);
   return ffmpeg;
 }

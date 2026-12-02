@@ -1,3 +1,4 @@
+import { Link as SiteLink } from '@/i18n/routing';
 import { Metadata } from 'next';
 import React from 'react';
 import SchemaMarkup, { createToolSchema } from '@/components/sections/SchemaMarkup';
@@ -108,10 +109,10 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
                   Background Remover is a free AI-powered tool that automatically detects and removes the background from any image, creating a clean transparent PNG — entirely in your web browser without any uploads. Whether you need product photos with white backgrounds for e-commerce, profile pictures without distracting backgrounds, or cutout assets for graphic design, this tool delivers professional results in seconds.
                 </p>
                 <p className="mt-3">
-                  Our tool uses a deep learning segmentation model compiled to WebAssembly, which runs natively in your browser using your device's CPU. The AI analyzes pixel relationships and subject boundaries to accurately separate the foreground subject from the background. Unlike traditional approaches that rely on manual masking or chroma key techniques, AI-based removal works with any background — complex scenes, gradients, busy patterns, or natural environments.
+                  Our tool uses a deep learning segmentation model compiled to WebAssembly, which runs natively in your browser using your device&apos;s CPU. The AI analyzes pixel relationships and subject boundaries to accurately separate the foreground subject from the background. Unlike traditional approaches that rely on manual masking or chroma key techniques, AI-based removal works with any background — complex scenes, gradients, busy patterns, or natural environments.
                 </p>
                 <p className="mt-3">
-                  Output is always a transparent PNG, the standard format for images with transparency. You can then use the result directly in graphic design tools, e-commerce platforms, presentations, or edit further with our <strong><a href="/image-editor" className="text-indigo-600 dark:text-indigo-400 hover:underline">Pro Image Editor</a></strong> to add a new background, adjust brightness, or resize the image.
+                  Output is always a transparent PNG, the standard format for images with transparency. You can then use the result directly in graphic design tools, e-commerce platforms, presentations, or edit further with our <strong><SiteLink href="/image-editor" className="text-indigo-600 dark:text-indigo-400 hover:underline">Pro Image Editor</SiteLink></strong> to add a new background, adjust brightness, or resize the image.
                 </p>
               </>
             }

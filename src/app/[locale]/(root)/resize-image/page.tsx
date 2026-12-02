@@ -38,13 +38,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       siteName: 'ConvertAllNow',
       locale: getOgLocale(locale),
       type: 'website',
-      images: [{ url: '/images/resize-image.png', width: 1200, height: 630, alt: title }],
+      images: [{ url: '/images/home-og.png', width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/images/resize-image.png'],
+      images: ['/images/home-og.png'],
       creator: '@convertallnow',
       site: '@convertallnow',
     },
@@ -78,7 +78,7 @@ const faqs = [
   },
   {
     question: 'What is the maximum image file size supported?',
-    answer: 'Because processing happens on your local device, you can resize high-resolution camera photos up to several hundred megapixels depending on your available RAM.',
+    answer: 'The browser must decode the original and allocate a canvas for the new dimensions. Use a smaller image if preview or export fails.',
   },
 ];
 
@@ -117,7 +117,7 @@ export default async function ResizeImagePage({ params }: { params: Promise<{ lo
       'One-click percentage presets (25%, 50%, 75%, 150%)',
       'Instant HTML5 Canvas in-browser processing',
     ],
-    screenshot: '/images/resize-image.png',
+    screenshot: '/images/home-og.png',
   });
 
   const breadcrumbItems = [

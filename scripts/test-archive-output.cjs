@@ -8,7 +8,7 @@ const JSZip = require('jszip');
 const sevenZipFactory = require('7z-wasm');
 const source = fs.readFileSync('src/workers/archive-converter.worker.ts', 'utf8');
 const compiled = ts.transpileModule(source, {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
-async function run(targetFormat, inputBuffer) {
+async function run(targetFormat, inputBuffer, inputName = "fixture.zip", options = {}) {
   const messages = [];
   const self = {location:{origin:'http://localhost:3100'},postMessage:message=>messages.push(message)};
   const sandbox = {self, exports:{}, URL, Uint8Array, ArrayBuffer, Error, console,
@@ -18,7 +18,7 @@ async function run(targetFormat, inputBuffer) {
       return options=>sevenZipFactory({...options,locateFile:file=>path.join(path.dirname(require.resolve('7z-wasm')),path.basename(file))});
     }};
   vm.runInNewContext(compiled,sandbox);
-  await self.onmessage({data:{type:'convert',targetFormat,inputBuffer,inputName:'fixture.zip'}});
+  await self.onmessage({data:{type:'convert',targetFormat,inputBuffer,inputName,...options}});
   return messages.at(-1);
 }
 (async()=>{
@@ -32,6 +32,25 @@ async function run(targetFormat, inputBuffer) {
   }
   const bad=await run('7z',new TextEncoder().encode('invalid ZIP').buffer);
   assert.equal(bad.type,'error');
+  for (const format of ['tar', 'tar.gz', 'tar.bz2', 'tar.xz', '7z', 'gz', 'bz2', 'xz']) {
+    const encoded = await run(format, input);
+    assert.equal(encoded.type, 'complete', format + ': ' + encoded.message);
+    const restored = await run('zip', encoded.outputBuffer, encoded.outputName);
+    assert.equal(restored.type, 'complete', encoded.outputName + ': ' + restored.message);
+    const files = await JSZip.loadAsync(restored.outputBuffer);
+    const entries = Object.values(files.files).filter(entry => !entry.dir);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].name, 'nested/audit.txt', format);
+    assert.equal(await entries[0].async('string'), 'File contents must survive conversion.');
+  }
+  const protectedZip = await run('zip', input, 'fixture.zip', {compressPassword:'fixture-password'});
+  assert.equal(protectedZip.type, 'complete');
+  assert.equal((await run('zip', protectedZip.outputBuffer, 'locked.zip', {extractPassword:'wrong'})).type, 'error');
+  const unlocked = await run('zip', protectedZip.outputBuffer, 'locked.zip', {extractPassword:'fixture-password'});
+  assert.equal(unlocked.type, 'complete', unlocked.message);
+  assert.equal(await (await JSZip.loadAsync(unlocked.outputBuffer)).file('nested/audit.txt').async('string'), 'File contents must survive conversion.');
+  const parts = await run('zip', input, 'fixture.zip', {splitSize:'1k'});
+  assert.ok(parts.splitFiles?.length);
   const good=await run('7z',input);
   assert.equal(good.type,'complete',JSON.stringify(good));
   assert.equal(good.outputName,'fixture.7z');

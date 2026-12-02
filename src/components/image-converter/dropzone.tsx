@@ -64,6 +64,7 @@ export default function Dropzone() {
   const [is_loaded, setIsLoaded] = useState<boolean>(false);
   const [is_converting, setIsConverting] = useState<boolean>(false);
   const [is_done, setIsDone] = useState<boolean>(false);
+  const resultUrls = useRef(new Set<string>());
   const ffmpegRef = useRef<any>(null);
   const [defaultValues, setDefaultValues] = useState<string>("video");
   const [selcted, setSelected] = useState<string>("...");
@@ -87,6 +88,8 @@ export default function Dropzone() {
 
   // functions
   const reset = () => {
+    resultUrls.current.forEach(url => URL.revokeObjectURL(url));
+    resultUrls.current.clear();
     setIsDone(false);
     setActions([]);
     setFiles([]);
@@ -120,7 +123,6 @@ export default function Dropzone() {
     a.click();
 
     // Clean up after download
-    URL.revokeObjectURL(action.url);
     document.body.removeChild(a);
   };
   const convert = async (): Promise<any> => {
@@ -136,6 +138,7 @@ export default function Dropzone() {
     for (let action of tmp_actions) {
       try {
         const { url, output } = await convertFile(ffmpegRef.current, action);
+        resultUrls.current.add(url);
         tmp_actions = tmp_actions.map((elt) =>
           elt === action
             ? {
@@ -209,6 +212,7 @@ export default function Dropzone() {
     setIsReady(tmp_is_ready);
   };
   const deleteAction = (action: Action): void => {
+    if (action.url) { URL.revokeObjectURL(action.url); resultUrls.current.delete(action.url); }
     setActions(actions.filter((elt) => elt !== action));
     setFiles(files.filter((elt) => elt.name !== action.file_name));
   };
@@ -221,14 +225,19 @@ export default function Dropzone() {
     } else checkIsReady();
   }, [actions]);
   useEffect(() => {
-    load();
+    let disposed = false;
+    const urls = resultUrls.current;
+    import("@/utils/load-ffmpeg").then(module => module.default()).then(engine => {
+      if (disposed) { engine.terminate(); return; }
+      ffmpegRef.current = engine;
+      setIsLoaded(true);
+    }).catch(() => { if (!disposed) Toast("error", "Could not load the conversion engine. Reload the page to retry."); });
+    return () => {
+      disposed = true;
+      ffmpegRef.current?.terminate();
+      urls.forEach(url => URL.revokeObjectURL(url));
+    };
   }, []);
-  const load = async () => {
-    const { default: loadFfmpeg } = await import("@/utils/load-ffmpeg");
-    const ffmpeg_response: FFmpeg = await loadFfmpeg();
-    ffmpegRef.current = ffmpeg_response;
-    setIsLoaded(true);
-  };
 
   // returns
   if (actions.length) {
@@ -415,7 +424,7 @@ export default function Dropzone() {
           ) : (
             <Button
               size="lg"
-              disabled={!is_ready || is_converting}
+              disabled={!is_ready || !is_loaded || is_converting}
               className="rounded-xl font-semibold relative  py-4 text-md flex items-center w-44"
               onClick={convert}
             >

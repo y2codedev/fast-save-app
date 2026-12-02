@@ -107,10 +107,10 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
                   PDF to JPG Converter is a free online tool that extracts and converts every page of a PDF document into high-resolution JPG images — entirely in your browser without any file uploads. Whether you need to extract charts, images, diagrams, or individual pages from a PDF for editing, sharing, or embedding in presentations, this tool delivers professional results instantly.
                 </p>
                 <p className="mt-3">
-                  Our tool uses PDF.js, Mozilla's open-source PDF rendering library, to process your documents locally. Each page is rendered at high resolution and exported as a separate JPG image. You can convert all pages or select specific pages to extract. All images are available for individual download or as a single ZIP archive.
+                  Our tool uses PDF.js, Mozilla&apos;s open-source PDF rendering library, to process your documents locally. Each page is rendered at high resolution and exported as a separate JPG image. You can convert all pages or select specific pages to extract. All images are available for individual download or as a single ZIP archive.
                 </p>
                 <p className="mt-3">
-                  Converting PDFs to images is commonly needed when you want to embed PDF content in documents that don't support PDFs, share on platforms that only accept images (like Instagram or Twitter), edit content in photo editors, or create thumbnail previews of document pages.
+                  Converting PDFs to images is commonly needed when you want to embed PDF content in documents that don&apos;t support PDFs, share on platforms that only accept images (like Instagram or Twitter), edit content in photo editors, or create thumbnail previews of document pages.
                 </p>
               </>
             }

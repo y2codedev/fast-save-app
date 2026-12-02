@@ -55,22 +55,19 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
     path: '/pdf-to-html',
     locale,
     featureList: ['Convert PDF to clean HTML5 webpage format', 'Interactive Live Web Preview & Source Code Viewer', '100% browser-based local execution', 'Zero server data uploads'],
-    screenshot: '/images/og-default.png',
+    screenshot: '/images/home-og.png',
   });
 
   
 const faqs = [
-  { question: 'Is this tool free to use?', answer: 'Yes, this tool is 100% free with no hidden fees or signups required.' },
-  { question: 'Are my files uploaded to a server?', answer: 'No. All processing happens locally in your web browser. Your files never leave your device, ensuring total privacy.' },
-  { question: 'Is there a file size limit?', answer: 'Since processing happens in your browser, the limit depends on your device RAM, usually supporting files up to several hundred megabytes.' },
-  { question: 'Does this work on mobile devices?', answer: 'Yes! The tool works seamlessly on both desktop and mobile browsers.' },
-  { question: 'What browsers are supported?', answer: 'We support all modern browsers including Chrome, Safari, Firefox, and Edge.' },
+  { question: "Can it read text in a scanned page?", answer: "It reads the existing PDF text layer. Run OCR first if you cannot select any text in the original." },
+  { question: 'Is there a file size limit?', answer: 'Select a PDF up to 35 MiB. Complex pages can take longer to extract.' },
 ];
 
 const howToSteps = [
-  { name: 'Upload File', text: 'Select or drag and drop your file into the tool.' },
-  { name: 'Process', text: 'Click the action button to begin processing. Wait a few moments.' },
-  { name: 'Download', text: 'Once completed, download your newly processed file directly to your device.' },
+  { name: 'Select input', text: "Select a text-based PDF." },
+  { name: 'Process', text: "Convert to HTML and compare the preview with the source." },
+  { name: 'Save output', text: "Save the HTML and check reading order across columns." },
 ];
 
   const breadcrumbItems = [
@@ -117,7 +114,7 @@ const howToSteps = [
             ]}
             howToSteps={howToSteps}
             faqs={faqs}
-            supportedFormats="Supports all standard formats."
+            supportedFormats={["Text-based PDF", "HTML"]}
             privacyNote="Your files are completely safe. All processing happens in your browser and files are never uploaded to any server."
           />
         </div>

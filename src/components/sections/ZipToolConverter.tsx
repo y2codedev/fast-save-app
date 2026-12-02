@@ -5,6 +5,7 @@ import { FiUpload, FiDownload, FiCheck, FiFile, FiArchive, FiLock, FiUnlock, FiT
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
 import { useTranslations } from 'next-intl';
+import { ARCHIVE_INPUT_MIB } from '@/lib/archive-guidance';
 import { ZIP_TOOL_CONFIGS } from '@/lib/zip-tools';
 
 export { ZIP_TOOL_CONFIGS } from '@/lib/zip-tools';
@@ -98,7 +99,7 @@ export default function ZipToolConverter({ slug }: { slug: string }) {
     onDrop,
     multiple: isMultiFile,
     accept: config?.acceptMime,
-    maxSize: 100 * 1024 * 1024,
+    maxSize: ARCHIVE_INPUT_MIB * 1024 * 1024,
   });
 
   const handleAddFilesToEdit = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -137,6 +138,7 @@ export default function ZipToolConverter({ slug }: { slug: string }) {
         const JSZip = (await import('jszip')).default;
         const zip = new JSZip();
         for (const f of files) {
+          if (zip.file(f.name)) throw new Error(`Two inputs are named "${f.name}". Rename one before creating the ZIP.`);
           zip.file(f.name, f);
         }
         const blob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
@@ -194,6 +196,7 @@ export default function ZipToolConverter({ slug }: { slug: string }) {
           for (const [name, entry] of Object.entries(zip.files)) {
             if (!entry.dir) {
               const content = await entry.async('blob');
+              if (mergedZip.file(name)) throw new Error(`Archives share the path "${name}". Rename the entry before merging.`);
               mergedZip.file(name, content);
             }
           }
@@ -220,6 +223,7 @@ export default function ZipToolConverter({ slug }: { slug: string }) {
         const JSZip = (await import('jszip')).default;
         const zip = new JSZip();
         for (const ef of editableFiles) {
+          if (zip.file(ef.name)) throw new Error(`Duplicate entry "${ef.name}". Remove or rename one copy before saving.`);
           zip.file(ef.name, ef.content);
         }
         const blob = await zip.generateAsync({ type: 'blob' }, (metadata) => {

@@ -112,7 +112,7 @@ const faqs = [
   },
   {
     question: 'What is the maximum file size supported for PDF conversions?',
-    answer: 'Because processing happens entirely within your web browser, the maximum file size depends solely on your device’s available RAM memory. Most modern laptops and smartphones comfortably process PDFs of 100MB to 500MB without issue.',
+    answer: 'Limits vary by tool. PDF to Word accepts up to 20 MiB and PDF to HTML up to 35 MiB. Scanned pages may require OCR before text extraction.',
   },
   {
     question: 'Can I convert scanned PDF documents to Word?',

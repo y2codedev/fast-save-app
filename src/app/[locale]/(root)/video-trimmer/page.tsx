@@ -1,3 +1,4 @@
+import { Link as SiteLink } from '@/i18n/routing';
 import { Metadata } from 'next';
 import React from 'react';
 import SchemaMarkup, { createToolSchema } from '@/components/sections/SchemaMarkup';
@@ -44,7 +45,7 @@ const faqs = [
   { question: 'Will trimming re-encode my entire video?', answer: 'Our trimmer uses FFmpeg WebAssembly to cut your video precisely. Depending on the settings, it may use stream copy (no re-encoding) or re-encode only when necessary for accuracy.' },
   { question: 'What video formats can I trim?', answer: 'Supported input formats include MP4, WebM, MOV, AVI, and MKV. Output is typically in MP4 (H.264) format for universal compatibility.' },
   { question: 'How precise is the trimming?', answer: 'Trimming precision depends on the video\'s keyframe structure. Frame-accurate cuts are available, though some codecs may trim to the nearest keyframe for maximum speed.' },
-  { question: 'Is there a video length or file size limit?', answer: 'No server-imposed limits. Practical limits depend on your device\'s RAM. Most devices handle videos up to 1-2GB comfortably.' },
+  { question: 'Is there a video length or file size limit?', answer: 'Select a video up to 100 MiB. Codec support and device memory can limit which clips finish trimming.' },
   { question: 'Are my videos uploaded to a server?', answer: 'No. All video processing happens in your browser using FFmpeg WebAssembly. Your files never leave your device.' },
   { question: 'Can I extract a specific clip from the middle of a video?', answer: 'Yes! Use the start and end time selectors to define any segment of your video. Only that segment will be extracted and downloaded.' },
   { question: 'Will the audio be preserved in the trimmed video?', answer: 'Yes. The trimmed video retains its original audio track, perfectly synchronized with the video.' },
@@ -112,7 +113,7 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
                   Powered by FFmpeg compiled to WebAssembly, the same technology used in professional video editing applications is available directly in your browser. You can set precise start and end times to extract any segment of your video. The trimmed clip retains the original video quality, codec, and audio track — nothing is re-encoded unless required for accuracy.
                 </p>
                 <p className="mt-3">
-                  Output is saved as a standard MP4 file, universally compatible with iOS, Android, Windows, macOS, and all social media platforms. After trimming, you may want to <strong><a href="/video-compressor" className="text-indigo-600 dark:text-indigo-400 hover:underline">compress the trimmed clip</a></strong> for smaller file size, <strong><a href="/video-to-gif" className="text-indigo-600 dark:text-indigo-400 hover:underline">convert it to a GIF</a></strong>, or <strong><a href="/audio" className="text-indigo-600 dark:text-indigo-400 hover:underline">extract its audio track</a></strong>.
+                  Output is saved as a standard MP4 file, universally compatible with iOS, Android, Windows, macOS, and all social media platforms. After trimming, you may want to <strong><SiteLink href="/video-compressor" className="text-indigo-600 dark:text-indigo-400 hover:underline">compress the trimmed clip</SiteLink></strong> for smaller file size, <strong><SiteLink href="/video-to-gif" className="text-indigo-600 dark:text-indigo-400 hover:underline">convert it to a GIF</SiteLink></strong>, or <strong><SiteLink href="/audio" className="text-indigo-600 dark:text-indigo-400 hover:underline">extract its audio track</SiteLink></strong>.
                 </p>
               </>
             }

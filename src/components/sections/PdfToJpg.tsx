@@ -18,7 +18,7 @@ export default function PdfToJpg() {
 
   useEffect(() => {
     // pdfjs-dist v3 has standard worker resolution
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.js", import.meta.url).toString();
   }, []);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -47,7 +47,7 @@ export default function PdfToJpg() {
 
     try {
       const arrayBuffer = await pdfFile.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
       const numPages = pdf.numPages;
       const extractedImages: { url: string; index: number }[] = [];
 

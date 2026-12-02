@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: { params: Promise<{locale: st
     publisher: "ConvertAllNow",
     creator: "ConvertAllNow",
     robots: {
-      index: true,
+      index: locale === routing.defaultLocale,
       follow: true,
       nocache: false,
       "max-image-preview": "large",

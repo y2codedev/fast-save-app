@@ -10,6 +10,9 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import Papa from 'papaparse';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+
 type DataFormat = 'JSON' | 'XML' | 'YAML' | 'CSV';
 type IndentSize = '2 spaces' | '4 spaces' | '8 spaces' | 'Tab' | 'Compact';
 type LayoutMode = 'split' | 'stacked';
@@ -29,6 +32,7 @@ export default function DataFormatter() {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>('split');
   
   const [input, setInput] = useState<string>(SAMPLE_DATA['JSON']);
+  const [outputFormat, setOutputFormat] = useState<DataFormat>('JSON');
   const [output, setOutput] = useState<string>('');
   
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
@@ -90,96 +94,20 @@ export default function DataFormatter() {
     return xmlStr.replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').trim();
   };
 
-  // Helper: CSV to array of objects
-  const parseCsv = (csvStr: string): Record<string, string>[] => {
-    const lines = csvStr.split(/\r?\n/).filter(line => line.trim().length > 0);
-    if (lines.length < 2) return [];
-    const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-    const results = [];
-    for (let i = 1; i < lines.length; i++) {
-      const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
-      const obj: Record<string, string> = {};
-      headers.forEach((h, idx) => {
-        obj[h] = vals[idx] || '';
-      });
-      results.push(obj);
+  const parseCsvRows = (text: string) => {
+    const parsed = Papa.parse<string[]>(text, { delimiter: ',', skipEmptyLines: true });
+    if (parsed.errors.length) throw new Error(parsed.errors[0].message);
+    if (!parsed.data.length) throw new Error('CSV is empty.');
+    if (parsed.data.some(row => row.length !== parsed.data[0].length)) throw new Error('CSV rows have different column counts.');
+    return parsed.data;
+  };
+
+  const parseCsv = (text: string) => {
+    const [headers, ...rows] = parseCsvRows(text);
+    if (headers.some(key => !key.trim()) || new Set(headers).size !== headers.length) {
+      throw new Error('Give each CSV column a distinct, non-empty header before converting it.');
     }
-    return results;
-  };
-
-  // Helper: Objects to CSV
-  const objectsToCsv = (arr: any[]): string => {
-    if (!Array.isArray(arr) || arr.length === 0) return '';
-    const keys = Array.from(new Set(arr.flatMap(obj => typeof obj === 'object' ? Object.keys(obj) : ['value'])));
-    const header = keys.join(',');
-    const rows = arr.map(obj => {
-      if (typeof obj !== 'object' || obj === null) return `"${obj}"`;
-      return keys.map(k => {
-        const val = obj[k] !== undefined && obj[k] !== null ? String(obj[k]) : '';
-        return val.includes(',') ? `"${val}"` : val;
-      }).join(',');
-    });
-    return [header, ...rows].join('\n');
-  };
-
-  // Helper: Object to YAML serializer
-  const objToYaml = (obj: any, indentLevel = 0, indentStr = '  '): string => {
-    let yaml = '';
-    const currentIndent = indentStr.repeat(indentLevel);
-
-    if (Array.isArray(obj)) {
-      obj.forEach(item => {
-        if (typeof item === 'object' && item !== null) {
-          const nested = objToYaml(item, indentLevel + 1, indentStr);
-          yaml += `${currentIndent}- ${nested.trimStart()}\n`;
-        } else {
-          yaml += `${currentIndent}- ${String(item)}\n`;
-        }
-      });
-    } else if (typeof obj === 'object' && obj !== null) {
-      Object.keys(obj).forEach(key => {
-        const val = obj[key];
-        if (typeof val === 'object' && val !== null) {
-          yaml += `${currentIndent}${key}:\n` + objToYaml(val, indentLevel + 1, indentStr);
-        } else {
-          yaml += `${currentIndent}${key}: ${val}\n`;
-        }
-      });
-    } else {
-      yaml += `${currentIndent}${String(obj)}\n`;
-    }
-    return yaml;
-  };
-
-  // Helper: Simple YAML parser to JS Object
-  const parseYaml = (yamlStr: string): any => {
-    const lines = yamlStr.split(/\r?\n/).filter(l => l.trim().length > 0 && !l.trim().startsWith('#'));
-    const obj: any = {};
-    let currentArrayKey: string | null = null;
-
-    lines.forEach(line => {
-      const trimmed = line.trim();
-      if (trimmed.startsWith('- ')) {
-        const val = trimmed.substring(2).trim();
-        if (currentArrayKey) {
-          if (!Array.isArray(obj[currentArrayKey])) obj[currentArrayKey] = [];
-          obj[currentArrayKey].push(isNaN(Number(val)) ? (val === 'true' ? true : val === 'false' ? false : val) : Number(val));
-        }
-      } else if (trimmed.includes(':')) {
-        const idx = trimmed.indexOf(':');
-        const k = trimmed.substring(0, idx).trim();
-        const v = trimmed.substring(idx + 1).trim();
-        currentArrayKey = null;
-        if (v === '') {
-          currentArrayKey = k;
-          obj[k] = [];
-        } else {
-          const val = isNaN(Number(v)) ? (v === 'true' ? true : v === 'false' ? false : v) : Number(v);
-          obj[k] = val;
-        }
-      }
-    });
-    return obj;
+    return rows.map(row => Object.fromEntries(headers.map((key, index) => [key, row[index]])));
   };
 
   // Helper: XML to Object
@@ -192,7 +120,7 @@ export default function DataFormatter() {
     }
 
     const nodeToObject = (node: Element): any => {
-      const obj: any = {};
+      const obj: any = Object.create(null);
       if (node.children.length === 0) {
         return node.textContent;
       }
@@ -218,13 +146,14 @@ export default function DataFormatter() {
   // Helper: Object to XML
   const objectToXml = (obj: any, rootName = "root"): string => {
     const toXml = (item: any, tag: string): string => {
+      if (!/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(tag)) throw new Error('Use XML-compatible field names before exporting.');
       if (Array.isArray(item)) {
         return item.map(i => toXml(i, tag === 'features' ? 'feature' : tag === 'items' ? 'item' : tag)).join('\n');
       } else if (typeof item === 'object' && item !== null) {
         const inner = Object.keys(item).map(k => toXml(item[k], k)).join('\n');
         return `<${tag}>\n${inner}\n</${tag}>`;
       } else {
-        return `<${tag}>${String(item)}</${tag}>`;
+        return `<${tag}>${String(item).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</${tag}>`;
       }
     };
     return toXml(obj, rootName);
@@ -232,6 +161,8 @@ export default function DataFormatter() {
 
   // Main Action Handler: Format
   const handleFormat = () => {
+    setOutput('');
+    setOutputFormat(format);
     setActiveAction('format');
     setStatusMsg(null);
     const ind = getIndentString();
@@ -249,11 +180,10 @@ export default function DataFormatter() {
         setStatusMsg({ type: 'success', text: 'XML formatting & indentation applied!' });
       } else if (format === 'YAML') {
         const parsed = parseYaml(input);
-        setOutput(objToYaml(parsed, 0, ind).trim());
+        setOutput(stringifyYaml(parsed, { indent: Math.max(2, ind.length) }).trimEnd());
         setStatusMsg({ type: 'success', text: 'YAML indentation & formatting updated!' });
       } else if (format === 'CSV') {
-        const lines = input.split(/\r?\n/).filter(l => l.trim().length > 0);
-        setOutput(lines.map(l => l.split(',').map(cell => cell.trim()).join(',')).join('\n'));
+        setOutput(Papa.unparse(parseCsvRows(input)));
         setStatusMsg({ type: 'success', text: 'CSV spacing and line endings cleaned!' });
       }
     } catch (e: any) {
@@ -263,6 +193,8 @@ export default function DataFormatter() {
 
   // Minify Action
   const handleMinify = () => {
+    setOutput('');
+    setOutputFormat(format);
     setActiveAction('minify');
     setStatusMsg(null);
     try {
@@ -274,9 +206,8 @@ export default function DataFormatter() {
         setOutput(minifyXml(input));
         setStatusMsg({ type: 'success', text: 'XML whitespace stripped & minified!' });
       } else if (format === 'YAML' || format === 'CSV') {
-        const lines = input.split(/\r?\n/).filter(l => l.trim().length > 0);
-        setOutput(lines.join('\n'));
-        setStatusMsg({ type: 'success', text: `${format} empty lines and redundant gaps removed!` });
+        setOutput(format === 'CSV' ? Papa.unparse(parseCsvRows(input)) : stringifyYaml(parseYaml(input), {collectionStyle: 'flow'}).trimEnd());
+        setStatusMsg({type: 'success', text: `${format} output is ready.`});
       }
     } catch (e: any) {
       setStatusMsg({ type: 'error', text: `Minify Error: ${e.message || 'Invalid input syntax'}` });
@@ -305,6 +236,8 @@ export default function DataFormatter() {
 
   // Cross-Format Converter
   const handleConvert = () => {
+    setOutput('');
+    setOutputFormat(targetFormat);
     setActiveAction('convert');
     setStatusMsg(null);
     const ind = getIndentString() || '  ';
@@ -322,7 +255,7 @@ export default function DataFormatter() {
         dataObject = parseCsv(input);
       }
 
-      if (!dataObject) throw new Error("Could not parse source input");
+
 
       let converted = '';
       if (targetFormat === 'JSON') {
@@ -330,10 +263,12 @@ export default function DataFormatter() {
       } else if (targetFormat === 'XML') {
         converted = formatXml(objectToXml(dataObject, "data"), ind);
       } else if (targetFormat === 'YAML') {
-        converted = objToYaml(dataObject, 0, ind).trim();
+        converted = stringifyYaml(dataObject, { indent: Math.max(2, ind.length) }).trimEnd();
       } else if (targetFormat === 'CSV') {
         const arr = Array.isArray(dataObject) ? dataObject : [dataObject];
-        converted = objectsToCsv(arr);
+        converted = Papa.unparse(arr.map(row => typeof row === 'object' && row !== null
+          ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, typeof value === 'object' && value !== null ? JSON.stringify(value) : value]))
+          : {value: row}));
       }
 
       setOutput(converted);
@@ -361,9 +296,7 @@ export default function DataFormatter() {
   const handleLoadSample = (fmt: DataFormat) => {
     setFormat(fmt);
     setInput(SAMPLE_DATA[fmt]);
-    setTimeout(() => {
-      handleFormat();
-    }, 50);
+    setOutput('');
   };
 
   const handleCopy = () => {
@@ -375,7 +308,7 @@ export default function DataFormatter() {
 
   const handleDownload = () => {
     if (!output) return;
-    const extension = targetFormat.toLowerCase();
+    const extension = outputFormat.toLowerCase();
     const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -635,7 +568,7 @@ export default function DataFormatter() {
             <div className="flex items-center gap-2 truncate">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0 animate-pulse"></span>
               <span className="font-bold uppercase tracking-wider text-emerald-400 truncate">
-                {activeAction === 'convert' ? `Converted Output (${targetFormat})` : `Formatted Output (${format})`}
+                {activeAction === 'convert' ? `Converted Output (${outputFormat})` : `Formatted Output (${outputFormat})`}
               </span>
               <span className="bg-gray-900 px-2 py-0.5 rounded border border-gray-800 text-gray-400 text-[11px] font-mono ml-1 flex-shrink-0">
                 {formatBytes(getByteSize(output))}

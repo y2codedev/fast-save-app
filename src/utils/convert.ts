@@ -27,10 +27,34 @@ export default async function convert(
   ffmpeg: FFmpeg,
   action: Action,
 ): Promise<any> {
-  const { file, to, file_name, file_type } = action;
-  const input = getFileExtension(file_name);
+  const { file, to, file_name } = action;
+  const input = `source.${getFileExtension(file_name) || "bin"}`;
+  const target = `result.${to}`;
   const output = removeFileExtension(file_name) + '.' + to;
-  ffmpeg.writeFile(input, await fetchFile(file));
+  // Use the browser's still-image codecs when no animation needs to be retained.
+  if (['image/png', 'image/jpeg'].includes(action.file_type) && ['jpg', 'jpeg', 'png'].includes(String(to))) {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('The browser could not allocate the output image.');
+      const mime = to === 'png' ? 'image/png' : 'image/jpeg';
+      if (mime === 'image/jpeg') {
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      context.drawImage(bitmap, 0, 0);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
+        result => result ? resolve(result) : reject(new Error('Image encoding failed.')), mime, 0.92
+      ));
+      return { url: URL.createObjectURL(blob), output };
+    } finally {
+      bitmap.close();
+    }
+  }
+  await ffmpeg.writeFile(input, await fetchFile(file));
 
   // FFMEG COMMANDS
   let ffmpeg_cmd: any = [];
@@ -55,15 +79,21 @@ export default async function convert(
       '8000',
       '-ab',
       '24k',
-      output,
+      target,
     ];
-  else ffmpeg_cmd = ['-i', input, output];
+  else if (action.file_type.startsWith('image/') && ['jpg', 'jpeg', 'png', 'bmp', 'tif', 'tiff', 'tga', 'ico'].includes(String(to))) {
+    ffmpeg_cmd = ['-threads', '1', '-i', input, '-frames:v', '1', '-threads', '1', target];
+  } else ffmpeg_cmd = ['-i', input, target];
 
   // execute cmd
-  await ffmpeg.exec(ffmpeg_cmd);
-
-  const data = (await ffmpeg.readFile(output)) as any;
-  const blob = new Blob([data], { type: file_type.split('/')[0] });
-  const url = URL.createObjectURL(blob);
-  return { url, output };
+  try {
+    if (await ffmpeg.exec(ffmpeg_cmd) !== 0) throw new Error('Unsupported input or output encoding.');
+    const data = await ffmpeg.readFile(target);
+    if (typeof data === 'string' || !data.byteLength) throw new Error('No converted file was produced.');
+    const mimeTypes: Record<string, string> = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff',ico:'image/x-icon',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',wav:'audio/wav'};
+    const blob = new Blob([new Uint8Array(data)], {type: mimeTypes[String(to)] || 'application/octet-stream'});
+    return {url: URL.createObjectURL(blob), output};
+  } finally {
+    await Promise.allSettled([ffmpeg.deleteFile(input), ffmpeg.deleteFile(target)]);
+  }
 }

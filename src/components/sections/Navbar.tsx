@@ -3,6 +3,7 @@
 import { FaShareAlt, FaSun, FaMoon, FaBars, FaTimes, FaChevronRight } from 'react-icons/fa';
 import { Link, usePathname } from '@/i18n/routing';
 import { useTheme } from 'next-themes';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { MEGA_MENU_ITEMS, ZIP_MENU_ITEMS } from '@/constants/data';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogPanel, DialogBackdrop } from '@headlessui/react';
@@ -217,6 +218,7 @@ const Navbar = () => {
 
             {/* Actions & Mobile Menu */}
             <div className="flex items-center gap-1.5 sm:gap-2">
+              <LanguageSwitcher />
               <div className="hidden lg:flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"

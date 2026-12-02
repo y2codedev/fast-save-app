@@ -14,7 +14,7 @@ import { getCanonicalUrl, getAlternateLanguages, getOgLocale, RELATED_TOOLS } fr
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const title = "Free Word to PDF Converter Online - Client-Side | ConvertAllNow";
-  const description = "Convert Microsoft Word documents (.docx, .doc) to high-quality PDF files instantly inside your browser. Zero file uploads, lightning-fast execution, and 100% data privacy.";
+  const description = "Convert Microsoft Word documents (.docx) to high-quality PDF files in your browser. Check the exported layout before sharing.";
 
   return {
     title,
@@ -55,22 +55,19 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
     path: '/word-to-pdf',
     locale,
     featureList: ['Convert DOCX and DOC to high-resolution PDF', 'Preserve document formatting and tables', '100% browser-based private conversion', 'Zero server file storage'],
-    screenshot: '/images/og-default.png',
+    screenshot: '/images/home-og.png',
   });
 
   
 const faqs = [
-  { question: 'Is this tool free to use?', answer: 'Yes, this tool is 100% free with no hidden fees or signups required.' },
-  { question: 'Are my files uploaded to a server?', answer: 'No. All processing happens locally in your web browser. Your files never leave your device, ensuring total privacy.' },
-  { question: 'Is there a file size limit?', answer: 'Since processing happens in your browser, the limit depends on your device RAM, usually supporting files up to several hundred megabytes.' },
-  { question: 'Does this work on mobile devices?', answer: 'Yes! The tool works seamlessly on both desktop and mobile browsers.' },
-  { question: 'What browsers are supported?', answer: 'We support all modern browsers including Chrome, Safari, Firefox, and Edge.' },
+  { question: "Will the PDF preserve the Word layout exactly?", answer: "Word content is converted to HTML and rendered onto PDF pages. Check pagination and tables. Text in the rendered PDF may not be selectable." },
+  { question: 'Is there a file size limit?', answer: 'Select a DOCX up to 30 MiB. Large embedded images can increase memory use when rendering pages.' },
 ];
 
 const howToSteps = [
-  { name: 'Upload File', text: 'Select or drag and drop your file into the tool.' },
-  { name: 'Process', text: 'Click the action button to begin processing. Wait a few moments.' },
-  { name: 'Download', text: 'Once completed, download your newly processed file directly to your device.' },
+  { name: 'Select input', text: "Select a .docx document." },
+  { name: 'Process', text: "Choose Convert to PDF and allow the browser to render each page." },
+  { name: 'Save output', text: "Open the saved PDF and inspect page breaks." },
 ];
 
   const breadcrumbItems = [
@@ -102,10 +99,10 @@ const howToSteps = [
             introduction={
               <>
                 <p>
-                  Word to PDF Converter is a secure, fast, and completely free tool to transform your Microsoft Word documents into universally compatible PDF files. Converting to PDF ensures that your document's formatting, fonts, and layout look exactly the same on any device, making it perfect for sharing professional documents.
+                  Word to PDF Converter is a secure, fast, and completely free tool to transform your Microsoft Word documents into universally compatible PDF files. Converting to PDF ensures that your document&apos;s formatting, fonts, and layout look exactly the same on any device, making it perfect for sharing professional documents.
                 </p>
                 <p className="mt-3">
-                  Our tool processes your DOCX files locally in your web browser. This means you don't have to upload confidential business proposals, resumes, or school assignments to the cloud. You get enterprise-grade document conversion instantly, with zero privacy risks and no software installation required.
+                  Our tool processes your DOCX files locally in your web browser. This means you don&apos;t have to upload confidential business proposals, resumes, or school assignments to the cloud. You get enterprise-grade document conversion instantly, with zero privacy risks and no software installation required.
                 </p>
               </>
             }
@@ -117,7 +114,7 @@ const howToSteps = [
             ]}
             howToSteps={howToSteps}
             faqs={faqs}
-            supportedFormats="Supports all standard formats."
+            supportedFormats={["Word (.docx)", "PDF"]}
             privacyNote="Your files are completely safe. All processing happens in your browser and files are never uploaded to any server."
           />
         </div>

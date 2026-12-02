@@ -1,3 +1,4 @@
+import { Link as SiteLink } from '@/i18n/routing';
 import { Metadata } from 'next';
 import React from 'react';
 import SchemaMarkup, { createToolSchema } from '@/components/sections/SchemaMarkup';
@@ -47,7 +48,7 @@ const faqs = [
   { question: 'What is the difference between lossy and lossless compression?', answer: 'Lossy compression (like JPEG) discards imperceptible image data to achieve smaller files. Lossless compression (like PNG) reduces file size without any data loss. Our tool uses adjustable compression with a quality slider.' },
   { question: 'Will compressing a PNG make it a JPG?', answer: 'Not necessarily — you can choose to keep the PNG format with transparency, or convert to JPG or WebP for smaller file sizes.' },
   { question: 'How do I compress an image for web use?', answer: 'For web images, a quality of 75-85% is typically ideal. WebP format can provide smaller files than JPG at comparable visual quality.' },
-  { question: 'Is there a maximum file size?', answer: 'No server-imposed limit. Processing happens in your browser, so practical limits are set by your device\'s RAM — typically several hundred megabytes.' },
+  { question: 'Is there a maximum file size?', answer: 'Select images up to 100 MiB per file. Large pixel dimensions can exhaust device memory even for smaller files.' },
 ];
 
 const howToSteps = [
@@ -114,7 +115,7 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
                   The tool supports batch processing — upload multiple images at once and compress them all in one go. Supported formats include JPG, JPEG, PNG, and WebP. You can choose to output in the original format or convert to WebP, which can often provide smaller files than JPEG at comparable visual quality.
                 </p>
                 <p className="mt-3">
-                  After compressing images, you may want to <strong><a href="/image-editor" className="text-indigo-600 dark:text-indigo-400 hover:underline">edit them further</a></strong>, <strong><a href="/bg-remover" className="text-indigo-600 dark:text-indigo-400 hover:underline">remove backgrounds</a></strong>, or <strong><a href="/image-to-pdf" className="text-indigo-600 dark:text-indigo-400 hover:underline">convert them to a PDF document</a></strong>.
+                  After compressing images, you may want to <strong><SiteLink href="/image-editor" className="text-indigo-600 dark:text-indigo-400 hover:underline">edit them further</SiteLink></strong>, <strong><SiteLink href="/bg-remover" className="text-indigo-600 dark:text-indigo-400 hover:underline">remove backgrounds</SiteLink></strong>, or <strong><SiteLink href="/image-to-pdf" className="text-indigo-600 dark:text-indigo-400 hover:underline">convert them to a PDF document</SiteLink></strong>.
                 </p>
               </>
             }

@@ -17,7 +17,7 @@ export default function HowToSchema({
   name,
   description,
   steps,
-  totalTime = 'PT2M',
+  totalTime,
   estimatedCost = '0',
   tool = 'Web Browser',
 }: HowToSchemaProps) {

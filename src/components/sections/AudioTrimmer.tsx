@@ -36,7 +36,7 @@ function AudioTrimmer() {
     loadingPromiseRef.current = (async () => {
       try {
         const { FFmpeg } = await import("@ffmpeg/ffmpeg");
-        const { toBlobURL } = await import("@ffmpeg/util");
+        const { loadMediaEngine } = await import("@/utils/load-ffmpeg");
 
         if (!ffmpegRef.current) {
           ffmpegRef.current = new FFmpeg();
@@ -45,47 +45,20 @@ function AudioTrimmer() {
 
         ffmpeg.on("log", ({ message }: { message: string }) => {
           if (messageRef.current && !/frame=\s*\d+|fps=\s*\d+|bitrate=\s*|size=\s*|q=\s*\d+/i.test(message)) {
-            messageRef.current.innerHTML = message;
+            messageRef.current.textContent = message;
           }
         });
 
-        const baseURLs = [
-          "https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd",
-          "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd"
-        ];
-
-        let loadedSuccessfully = false;
-        let lastErr: any = null;
-
-        for (const baseURL of baseURLs) {
-          try {
-            if (messageRef.current) {
-              messageRef.current.innerHTML = "🔒 100% Private — Processing locally in your browser...";
-            }
-            await ffmpeg.load({
-              coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
-              wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
-            });
-            loadedSuccessfully = true;
-            break;
-          } catch (err) {
-            console.warn(`Failed to load FFmpeg from ${baseURL}:`, err);
-            lastErr = err;
-          }
-        }
-
-        if (!loadedSuccessfully) {
-          throw lastErr || new Error("Failed to load audio processor from CDNs");
-        }
+        await loadMediaEngine(ffmpeg);
 
         if (messageRef.current) {
-          messageRef.current.innerHTML = "🔒 100% Private — Local processor ready!";
+          messageRef.current.textContent = "🔒 100% Private — Local processor ready!";
         }
         setLoaded(true);
       } catch (error) {
         console.error("FFmpeg load error:", error);
         if (messageRef.current) {
-          messageRef.current.innerHTML = `Error loading processor: ${error instanceof Error ? error.message : String(error)}`;
+          messageRef.current.textContent = `Error loading processor: ${error instanceof Error ? error.message : String(error)}`;
         }
         throw error;
       } finally {
@@ -171,13 +144,14 @@ function AudioTrimmer() {
 
       await ffmpeg.writeFile(inputName, await fetchFile(audioFile));
 
-      await ffmpeg.exec([
+      const exitCode = await ffmpeg.exec([
         "-i", inputName,
         "-ss", startTime.toString(),
         "-to", endTime.toString(),
         "-c", "copy",
         outputName
       ]);
+      if (exitCode !== 0) throw new Error("This file could not be converted. Check its format and try another file.");
 
       const data: any = await ffmpeg.readFile(outputName);
       const audioBlob = new Blob([data], { type: audioFile.type || "audio/mpeg" });
@@ -186,7 +160,7 @@ function AudioTrimmer() {
       setConversionStep('complete');
     } catch (error) {
       console.error("Trim error:", error);
-      if (messageRef.current) messageRef.current.innerHTML = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
     } finally {
       setIsLoading(false);
     }

@@ -59,17 +59,14 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
 
   
 const faqs = [
-  { question: 'Is this tool free to use?', answer: 'Yes, this tool is 100% free with no hidden fees or signups required.' },
-  { question: 'Are my files uploaded to a server?', answer: 'No. All processing happens locally in your web browser. Your files never leave your device, ensuring total privacy.' },
-  { question: 'Is there a file size limit?', answer: 'Since processing happens in your browser, the limit depends on your device RAM, usually supporting files up to several hundred megabytes.' },
-  { question: 'Does this work on mobile devices?', answer: 'Yes! The tool works seamlessly on both desktop and mobile browsers.' },
-  { question: 'What browsers are supported?', answer: 'We support all modern browsers including Chrome, Safari, Firefox, and Edge.' },
+  { question: "How do I keep a transparent background?", answer: "Export PNG when you need transparency. JPEG cannot store an alpha channel." },
+  { question: 'Is there a file size limit?', answer: 'Decoded image dimensions affect memory usage. Start with a smaller image if the browser cannot open or export it.' },
 ];
 
 const howToSteps = [
-  { name: 'Upload File', text: 'Select or drag and drop your file into the tool.' },
-  { name: 'Process', text: 'Click the action button to begin processing. Wait a few moments.' },
-  { name: 'Download', text: 'Once completed, download your newly processed file directly to your device.' },
+  { name: 'Select input', text: "Select an image and check the preview." },
+  { name: 'Process', text: "Apply the crop, resize, or rotation you need." },
+  { name: 'Save output', text: "Choose an output format and download the edited image." },
 ];
 
   const breadcrumbItems = [
@@ -116,7 +113,7 @@ const howToSteps = [
             ]}
             howToSteps={howToSteps}
             faqs={faqs}
-            supportedFormats="Supports all standard formats."
+            supportedFormats={["Browser-decodable raster image", "PNG, JPEG or WebP"]}
             privacyNote="Your files are completely safe. All processing happens in your browser and files are never uploaded to any server."
           />
         </div>

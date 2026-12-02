@@ -30,7 +30,7 @@ const tools = [
   { href: '/pdf-to-jpg', icon: ImagePlus, title: 'PDF to JPG', description: 'Convert PDF pages into high-quality JPG images', category: 'pdf', keywords: 'extract image document jpeg' },
   { href: '/pdf-to-docx', icon: FileText, title: 'PDF to Word', description: 'Convert PDF documents to editable Word files', category: 'pdf', keywords: 'doc docx document' },
   { href: '/word-to-pdf', icon: FileText, title: 'Word to PDF', description: 'Convert Word documents into PDF files in your browser', category: 'pdf', keywords: 'doc docx document' },
-  { href: '/md-converter', icon: FileText, title: 'MD to PDF & Word', description: 'Convert Markdown files to PDF or DOCX', category: 'pdf', keywords: 'markdown md docx document' },
+  { href: '/md-converter', icon: FileText, title: 'MD to PDF & Word', description: 'Export Markdown to PDF or a Word-compatible .doc file', category: 'pdf', keywords: 'markdown md docx document' },
   { href: '/protect-pdf', icon: Lock, title: 'Protect PDF', description: 'Add password protection to PDF files', category: 'pdf', keywords: 'encrypt password secure' },
   { href: '/unlock-pdf', icon: Unlock, title: 'Unlock PDF', description: 'Remove a known password from a PDF file', category: 'pdf', keywords: 'decrypt password' },
   { href: '/video-compressor', icon: Shrink, title: 'Video Compressor', description: 'Reduce video file size while maintaining quality', category: 'media', keywords: 'mp4 reduce shrink optimize' },

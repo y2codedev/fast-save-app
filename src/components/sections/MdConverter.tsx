@@ -1,5 +1,7 @@
 "use client";
 
+import DOMPurify from "dompurify";
+
 import { Button, FileUploader } from "@/constants";
 import { useRef, useState } from "react";
 import { FiUpload, FiFileText, FiDownload, FiCheck, FiFile } from "react-icons/fi";
@@ -26,7 +28,7 @@ function MdConverter() {
       const text = e.target?.result as string;
       if (text) {
         const parsedHtml = await marked.parse(text);
-        setHtmlContent(parsedHtml);
+        setHtmlContent(DOMPurify.sanitize(parsedHtml, { USE_PROFILES: { html: true } }));
         setConversionStep('preview');
       }
     };
@@ -36,7 +38,7 @@ function MdConverter() {
   const handlePasteConvert = async () => {
     if (!pastedContent.trim()) return;
     const parsedHtml = await marked.parse(pastedContent);
-    setHtmlContent(parsedHtml);
+    setHtmlContent(DOMPurify.sanitize(parsedHtml, { USE_PROFILES: { html: true } }));
     setMdFile(new File([pastedContent], "pasted_document.md", { type: "text/markdown" }));
     setConversionStep('preview');
   };
@@ -45,7 +47,7 @@ function MdConverter() {
     if (!htmlContent || !contentRef.current) return;
     setIsLoading(true);
     try {
-      if (messageRef.current) messageRef.current.innerHTML = "Generating PDF...";
+      if (messageRef.current) messageRef.current.textContent = "Generating PDF...";
       const html2pdf = (await import('html2pdf.js')).default;
       
       // Measure the current rendered height to dynamically adjust scale and avoid browser canvas limits on massive documents
@@ -71,10 +73,10 @@ function MdConverter() {
 
       await html2pdf().set(opt).from(pdfHtml).save();
       
-      if (messageRef.current) messageRef.current.innerHTML = "PDF Downloaded Successfully!";
+      if (messageRef.current) messageRef.current.textContent = "PDF Downloaded Successfully!";
     } catch (error) {
       console.error("PDF Conversion error:", error);
-      if (messageRef.current) messageRef.current.innerHTML = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
     } finally {
       setIsLoading(false);
     }
@@ -84,7 +86,7 @@ function MdConverter() {
     if (!htmlContent) return;
     setIsLoading(true);
     try {
-      if (messageRef.current) messageRef.current.innerHTML = "Generating Word Document...";
+      if (messageRef.current) messageRef.current.textContent = "Generating Word Document...";
       
       // Zero-dependency native MS Word HTML document generation
       const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
@@ -99,10 +101,10 @@ function MdConverter() {
       fileDownload.click();
       document.body.removeChild(fileDownload);
 
-      if (messageRef.current) messageRef.current.innerHTML = "Word Document Downloaded Successfully!";
+      if (messageRef.current) messageRef.current.textContent = "Word Document Downloaded Successfully!";
     } catch (error) {
       console.error("Word Conversion error:", error);
-      if (messageRef.current) messageRef.current.innerHTML = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
     } finally {
       setIsLoading(false);
     }
@@ -113,7 +115,7 @@ function MdConverter() {
     setHtmlContent("");
     setPastedContent("");
     setConversionStep('upload');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
   return (

@@ -49,7 +49,7 @@ const faqs = [
   { question: 'Are my PDF files uploaded to a server?', answer: 'No. Merge PDF uses client-side JavaScript to process files entirely in your browser. Your files never leave your device, ensuring complete privacy.' },
   { question: 'Will merging PDFs reduce quality?', answer: 'No. The merge operation combines PDF pages without re-rendering or re-encoding them, so the original quality, fonts, and formatting are fully preserved.' },
   { question: 'Can I reorder pages before merging?', answer: 'Yes! After uploading, you can drag and drop the PDF thumbnails to rearrange the order before merging.' },
-  { question: 'What is the maximum PDF file size?', answer: 'Since processing happens in your browser, the practical limit is your device RAM. Typically files up to several hundred megabytes work without issues.' },
+  { question: 'What is the maximum PDF file size?', answer: 'Available memory must hold the source documents and merged output. Split large jobs into smaller groups if the browser runs out of memory.' },
   { question: 'Does Merge PDF work on mobile phones?', answer: 'Yes. The tool is fully responsive and works on iOS and Android devices via Chrome, Safari, or any modern mobile browser.' },
   { question: 'How do I split a merged PDF back into separate files?', answer: 'Use our dedicated Split PDF tool to extract specific page ranges or break down a multi-page PDF into individual documents.' },
 ];

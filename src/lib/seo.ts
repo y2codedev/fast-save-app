@@ -1,4 +1,4 @@
-import { locales, defaultLocale } from '@/i18n/routing';
+import { indexedLocales as locales, defaultLocale } from '@/i18n/routing';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://convertallnow.com';
 

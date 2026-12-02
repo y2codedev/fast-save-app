@@ -117,7 +117,7 @@ const faqs = [
   },
   {
     question: 'Is there a video file size limit?',
-    answer: 'Because video processing occurs entirely in browser memory, practical limits depend on your computer or device’s available RAM. Files up to 500MB–1GB typically process smoothly on modern desktop and laptop systems.',
+    answer: 'The media file picker accepts up to 100 MiB. Shorter clips and smaller frame sizes use less memory.',
   },
   {
     question: 'Do social media download tools store my download links or videos?',

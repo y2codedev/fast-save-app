@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
   async headers() {
     // Only apply COOP/COEP to routes that need SharedArrayBuffer (FFmpeg WASM, 7z-wasm)
     const coopCoepRoutes = [
+      '/photo',
       '/video-trimmer',
       '/video-compressor',
       '/video-to-gif',
@@ -73,6 +74,7 @@ const nextConfig: NextConfig = {
       {
         source: '/wasm/:path*',
         headers: [
+          { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
         ],
       },

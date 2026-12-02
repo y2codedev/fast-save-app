@@ -62,23 +62,20 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
     description: t('description'),
     path: '/md-converter',
     locale,
-    featureList: ['Markdown to PDF', 'Markdown to DOCX', 'Live preview', 'Browser-based conversion'],
+    featureList: ['Markdown to PDF', 'Markdown to Word-compatible HTML (.doc)', 'Live preview', 'Browser-based conversion'],
     screenshot: '/images/md-converter.png',
   });
 
   
 const faqs = [
-  { question: 'Is this tool free to use?', answer: 'Yes, this tool is 100% free with no hidden fees or signups required.' },
-  { question: 'Are my files uploaded to a server?', answer: 'No. All processing happens locally in your web browser. Your files never leave your device, ensuring total privacy.' },
-  { question: 'Is there a file size limit?', answer: 'Since processing happens in your browser, the limit depends on your device RAM, usually supporting files up to several hundred megabytes.' },
-  { question: 'Does this work on mobile devices?', answer: 'Yes! The tool works seamlessly on both desktop and mobile browsers.' },
-  { question: 'What browsers are supported?', answer: 'We support all modern browsers including Chrome, Safari, Firefox, and Edge.' },
+  { question: "Will the Word download be a DOCX?", answer: "The Word export is HTML saved with a .doc extension. Open it in Word and use Save As if you need DOCX." },
+  { question: 'Is there a file size limit?', answer: 'The file picker accepts up to 100 MiB. Large Markdown documents and embedded images can exhaust browser memory during export. Try exporting a shorter section.' },
 ];
 
 const howToSteps = [
-  { name: 'Upload File', text: 'Select or drag and drop your file into the tool.' },
-  { name: 'Process', text: 'Click the action button to begin processing. Wait a few moments.' },
-  { name: 'Download', text: 'Once completed, download your newly processed file directly to your device.' },
+  { name: 'Select input', text: "Select a Markdown file or paste your text." },
+  { name: 'Process', text: "Preview the rendered headings, tables, and lists." },
+  { name: 'Save output', text: "Choose the PDF or Word export and check page breaks." },
 ];
 
   const breadcrumbItems = [
@@ -110,23 +107,23 @@ const howToSteps = [
             introduction={
               <>
                 <p>
-                  Markdown Converter is an essential tool for developers and writers to instantly preview and translate Markdown (.md) syntax into clean HTML or PDF formats. Markdown is universally used in GitHub, documentation, and blogging, and our tool makes it trivial to render that text into beautifully formatted web elements.
+                  Open a Markdown file or paste meeting notes, a README, or a draft article. Preview headings and tables before sharing the result as a PDF or opening it in Word.
                 </p>
                 <p className="mt-3">
-                  Our live-preview editor lets you type Markdown on the left and instantly see the rendered result on the right. We support GitHub Flavored Markdown (GFM), including tables, code blocks, syntax highlighting, and task lists, all processed locally within your browser.
+                  Choose Preview after pasting text. Check wide tables and long code lines before exporting a PDF. The Word option saves formatted HTML with a .doc extension.
                 </p>
               </>
             }
             features={[
-              { title: "Live Preview", description: "See your Markdown rendered in real-time as you type." },
+              { title: "Live Preview", description: "Review the rendered document before export." },
               { title: "GitHub Flavored", description: "Full support for GFM including tables and code blocks." },
-              { title: "Export Options", description: "Download your rendered text as HTML or a styled PDF." },
-              { title: "No Server Lag", description: "Instant, offline-capable parsing running on your device." },
+              { title: "Export Options", description: "Download a PDF or a Word-compatible .doc file." },
+              { title: "No Server Lag", description: "The loaded parser processes Markdown on your device." },
             ]}
             howToSteps={howToSteps}
             faqs={faqs}
-            supportedFormats="Supports all standard formats."
-            privacyNote="Your files are completely safe. All processing happens in your browser and files are never uploaded to any server."
+            supportedFormats={['Markdown (.md)', 'Plain text (.txt)', 'PDF export', 'Word-compatible HTML (.doc)']}
+            privacyNote="The converter parses text on your device. External images referenced in Markdown may be requested from their hosts."
           />
         </div>
       </ToolLayoutWithAds>

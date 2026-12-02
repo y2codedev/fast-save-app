@@ -8,6 +8,7 @@ import ToolLayoutWithAds from '@/components/sections/ToolLayoutWithAds';
 import ToolContentSection from '@/components/sections/ToolContentSection';
 import VisualBreadcrumb from '@/components/ui/VisualBreadcrumb';
 import { Metadata } from 'next';
+import { PDF_TO_WORD_MAX_MIB } from '@/lib/document-limits';
 import React from 'react';
 import { getTranslations } from 'next-intl/server';
 import { getCanonicalUrl, getAlternateLanguages, getOgLocale, TOOL_KEYWORDS, RELATED_TOOLS } from '@/lib/seo';
@@ -69,17 +70,16 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
     description: t('description'),
     path: '/pdf-to-docx',
     locale,
-    featureList: ['Convert PDF to editable Word document', 'Preserve layout and images', 'Browser-based local conversion', 'No watermarks'],
+    featureList: ['Convert PDF to editable Word document', 'Extract selectable text', 'Browser-based local conversion', 'No watermarks'],
     screenshot: '/images/pdf-to-docx.png',
   });
 
   
 const faqs = [
-  { question: 'Is this tool free to use?', answer: 'Yes, this tool is 100% free with no hidden fees or signups required.' },
-  { question: 'Are my files uploaded to a server?', answer: 'No. All processing happens locally in your web browser. Your files never leave your device, ensuring total privacy.' },
-  { question: 'Is there a file size limit?', answer: 'Since processing happens in your browser, the limit depends on your device RAM, usually supporting files up to several hundred megabytes.' },
-  { question: 'Does this work on mobile devices?', answer: 'Yes! The tool works seamlessly on both desktop and mobile browsers.' },
-  { question: 'What browsers are supported?', answer: 'We support all modern browsers including Chrome, Safari, Firefox, and Edge.' },
+  { question: 'How large can my PDF be?', answer: `Select one PDF up to ${PDF_TO_WORD_MAX_MIB} MiB. A complex file may still exceed the memory available in your browser.` },
+  { question: 'Can I edit a scanned contract?', answer: 'Run OCR first. This tool reads an existing text layer. Pages containing only images contribute no editable text.' },
+  { question: 'What should I check in Word?', answer: 'Compare paragraph order with the original, especially across columns. Images and table cells are not reconstructed.' },
+  { question: 'Where are my documents processed?', answer: 'Your browser reads the PDF and creates the DOCX in memory. A downloaded copy stays wherever you save it.' },
 ];
 
 const howToSteps = [
@@ -127,8 +127,8 @@ const howToSteps = [
             features={[
               { title: 'Editable DOCX Output', description: 'Converts text-based PDF pages into standard Word documents you can open in Microsoft Word, Google Docs, or LibreOffice.' },
               { title: 'Local In-Browser Conversion', description: 'Documents are processed locally on your device — confidential agreements and records never upload to cloud servers.' },
-              { title: 'No Installation or Sign-Up', description: 'Works instantly on desktop and mobile web browsers without software downloads or registration.' },
-              { title: 'Free to Use', description: 'No hidden paywalls, document limits, or watermarks added to your output.' },
+              { title: 'No Installation or Sign-Up', description: 'Open a text-based PDF in the browser without installing a desktop converter.' },
+              { title: 'Free to Use', description: 'No account is needed to download the extracted text.' },
             ]}
             howToSteps={howToSteps}
             faqs={faqs}

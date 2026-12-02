@@ -244,14 +244,14 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
                 9. Data Retention Policy
               </h2>
               <p>
-                We adhere to strict data retention limits:
+                Different types of data are handled as follows:
               </p>
               <ul className="list-disc ps-6 space-y-1.5">
                 <li>
                   <strong>User Files &amp; Documents:</strong> Zero retention. Files processed in local converter tools are not uploaded and therefore never retained on our servers.
                 </li>
                 <li>
-                  <strong>Server Access Logs:</strong> Standard web server access logs (containing IP address, browser type, and timestamp) are stored for transient operational security and diagnostics, then automatically rotated and deleted.
+                  <strong>Server Access Logs:</strong> Hosting infrastructure may record the IP address, browser type and request time for diagnostics. Contact us with questions about log retention.
                 </li>
                 <li>
                   <strong>Support Communications:</strong> Direct emails sent to our support desk are retained only for as long as necessary to answer your inquiry and manage related technical support.

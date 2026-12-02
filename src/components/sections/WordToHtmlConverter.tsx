@@ -1,5 +1,7 @@
 "use client";
 
+import DOMPurify from "dompurify";
+
 import { useRef, useState } from "react";
 import { FiUpload, FiCode, FiDownload, FiCheck, FiFile, FiCopy, FiEye } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,10 +20,10 @@ export default function WordToHtmlConverter() {
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
   const handleFileChange = (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.docx') && !file.name.toLowerCase().endsWith('.doc')) {
+    if (!file.name.toLowerCase().endsWith('.docx')) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.innerHTML = "Error: Please upload a valid Microsoft Word (.docx or .doc) file.";
+        messageRef.current.textContent = "Error: Please upload a valid Microsoft Word (.docx) file.";
       }
       return;
     }
@@ -29,7 +31,7 @@ export default function WordToHtmlConverter() {
     if (file.size > 30 * 1024 * 1024) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.innerHTML = "Error: File is too large. Max size is 30MB.";
+        messageRef.current.textContent = "Error: File is too large. Max size is 30MB.";
       }
       return;
     }
@@ -38,14 +40,16 @@ export default function WordToHtmlConverter() {
     setHtmlBlobURL(null);
     setHtmlCode("");
     setConversionStep('convert');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
+  const [selectionError, setSelectionError] = useState("");
   const onDrop = (acceptedFiles: File[], rejectedFiles: any[]) => {
+    setSelectionError("");
     if (acceptedFiles.length > 0) {
       handleFileChange(acceptedFiles[0]);
     } else if (rejectedFiles.length > 0 && rejectedFiles[0]?.file) {
-      handleFileChange(rejectedFiles[0].file);
+      setSelectionError("Choose one non-empty DOCX up to 30 MiB.");
     }
   };
 
@@ -54,8 +58,8 @@ export default function WordToHtmlConverter() {
     multiple: false,
     accept: {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-      'application/msword': ['.doc'],
     },
+    minSize: 1,
     maxSize: 30 * 1024 * 1024,
   });
 
@@ -65,7 +69,7 @@ export default function WordToHtmlConverter() {
 
     if (messageRef.current) {
       messageRef.current.style.color = '#4f46e5';
-      messageRef.current.innerHTML = "Parsing Microsoft Word document styling & formatting...";
+      messageRef.current.textContent = "Parsing Microsoft Word document styling & formatting...";
     }
 
     try {
@@ -73,9 +77,9 @@ export default function WordToHtmlConverter() {
       
       const mammoth = await import("mammoth");
       const result = await mammoth.convertToHtml({ arrayBuffer });
-      const bodyContent = result.value || "<p>No readable text or tables found in document.</p>";
+      const bodyContent = DOMPurify.sanitize(result.value, { USE_PROFILES: { html: true } }) || "<p>No readable text or tables found in document.</p>";
 
-      const titleName = wordFile.name.replace(/\.[^/.]+$/, "");
+      const titleName = wordFile.name.replace(/\.[^/.]+$/, "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
       
       const completeHtml = `<!DOCTYPE html>
 <html lang="en">
@@ -160,12 +164,12 @@ export default function WordToHtmlConverter() {
       setHtmlBlobURL(url);
       setHtmlCode(completeHtml);
       setConversionStep('complete');
-      if (messageRef.current) messageRef.current.innerHTML = "";
+      if (messageRef.current) messageRef.current.textContent = "";
     } catch (error) {
       console.error("Word to HTML error:", error);
       if (messageRef.current) {
         messageRef.current.style.color = "#ef4444";
-        messageRef.current.innerHTML = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
+        messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
       }
     } finally {
       setIsLoading(false);
@@ -186,7 +190,7 @@ export default function WordToHtmlConverter() {
     setHtmlBlobURL(null);
     setHtmlCode("");
     setConversionStep('upload');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
   return (
@@ -208,7 +212,7 @@ export default function WordToHtmlConverter() {
             Word to <span className="text-indigo-600 dark:text-indigo-400">HTML Converter</span>
           </h1>
           <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
-            Convert Microsoft Word documents (.docx, .doc) into clean, responsive, and ready-to-publish HTML code instantly inside your browser.
+            Convert Microsoft Word documents (.docx) into clean, responsive, and ready-to-publish HTML code instantly inside your browser.
           </p>
         </motion.div>
 
@@ -281,7 +285,7 @@ export default function WordToHtmlConverter() {
                   >
                     <div className="mb-6">
                       <label className="block sm:text-sm text-xs font-medium text-gray-700 dark:text-gray-300 mb-3">
-                        {getT("Upload Microsoft Word File (.docx or .doc)")}
+                        {getT("Upload Microsoft Word File (.docx)")}
                       </label>
                       <div
                         {...getRootProps()}
@@ -289,6 +293,7 @@ export default function WordToHtmlConverter() {
                           ${isDragActive ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/10" : "border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50"}`}
                       >
                         <input {...getInputProps()} />
+                        {selectionError && <p role="alert">{selectionError}</p>}
                         <div className="flex flex-col items-center justify-center space-y-3">
                           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg inline-flex items-center whitespace-nowrap justify-center">
                             <FiUpload className="text-xl sm:text-2xl text-white" />
@@ -298,7 +303,7 @@ export default function WordToHtmlConverter() {
                             <span className="text-indigo-600 dark:text-indigo-400 underline">{getT("browse")}</span>
                           </p>
                           <p className="text-xs text-gray-400 dark:text-gray-500">
-                            {getT("Supported formats: DOCX & DOC (Max 30MB)")}
+                            {getT("Supported formats: DOCX (up to 30 MiB)")}
                           </p>
                         </div>
                       </div>

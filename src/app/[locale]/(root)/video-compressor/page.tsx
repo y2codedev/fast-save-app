@@ -1,3 +1,4 @@
+import { Link as SiteLink } from '@/i18n/routing';
 import { Metadata } from 'next';
 import React from 'react';
 import SchemaMarkup, { createToolSchema } from '@/components/sections/SchemaMarkup';
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 const faqs = [
   { question: 'How does the video compressor work?', answer: 'It uses FFmpeg compiled to WebAssembly, which runs directly in your browser. The video is re-encoded using H.264 codec at your selected quality level.' },
   { question: 'What video formats are supported?', answer: 'Input: MP4, WebM, MOV, AVI, MKV, and more. Output is typically MP4 (H.264), which is universally compatible across all devices and platforms.' },
-  { question: 'Is there a video file size limit?', answer: 'No server-imposed limit. Processing is done in your browser, so practical limits are your device\'s available RAM — most devices handle 1-2GB files comfortably.' },
+  { question: 'Is there a video file size limit?', answer: 'The picker accepts videos up to 100 MiB. Compression also needs memory for decoded frames and the output.' },
   { question: 'How much will my video be compressed?', answer: 'Compression ratio depends on the original quality and your settings. Typically 50-80% size reduction is achievable. The quality slider lets you control the trade-off.' },
   { question: 'Will compressed video lose quality?', answer: 'Some quality loss occurs with any lossy compression, but at moderate settings (CRF 23-28), the visual difference is minimal to imperceptible in most videos.' },
   { question: 'How long does video compression take?', answer: 'Processing time depends on video length, resolution, and your device\'s CPU speed. A 1-minute HD video typically takes 30-120 seconds to compress.' },
@@ -116,7 +117,7 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
                   The quality slider lets you control the trade-off between file size and quality. A CRF (Constant Rate Factor) value of 23 is ideal for general use, while higher values (28-35) are suitable for videos that will be further compressed or are intended for preview purposes. Output is always in the universally compatible MP4 format.
                 </p>
                 <p className="mt-3">
-                  After compressing, you may want to <strong><a href="/video-trimmer" className="text-indigo-600 dark:text-indigo-400 hover:underline">trim specific segments</a></strong>, <strong><a href="/video-to-gif" className="text-indigo-600 dark:text-indigo-400 hover:underline">create an animated GIF</a></strong>, or <strong><a href="/audio" className="text-indigo-600 dark:text-indigo-400 hover:underline">extract the audio track</a></strong>.
+                  After compressing, you may want to <strong><SiteLink href="/video-trimmer" className="text-indigo-600 dark:text-indigo-400 hover:underline">trim specific segments</SiteLink></strong>, <strong><SiteLink href="/video-to-gif" className="text-indigo-600 dark:text-indigo-400 hover:underline">create an animated GIF</SiteLink></strong>, or <strong><SiteLink href="/audio" className="text-indigo-600 dark:text-indigo-400 hover:underline">extract the audio track</SiteLink></strong>.
                 </p>
               </>
             }

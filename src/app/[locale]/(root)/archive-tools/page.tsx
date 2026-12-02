@@ -168,7 +168,7 @@ const faqs = [
   },
   {
     question: 'What is the maximum archive size I can create or extract?',
-    answer: 'Because processing runs in your browser, the only practical constraint is your device’s available RAM memory. Most modern laptops and smartphones handle archives up to 500MB to 1GB smoothly.',
+    answer: 'Check the limit on the selected archive tool. The expanded contents can require substantially more memory than the compressed file.',
   },
   {
     question: 'Can I convert RAR files without installing WinRAR?',

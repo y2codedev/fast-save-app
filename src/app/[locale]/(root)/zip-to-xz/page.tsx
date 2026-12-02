@@ -1,3 +1,4 @@
+import { archiveGuidance } from '@/lib/archive-guidance';
 import ZipToolConverter from '@/components/sections/ZipToolConverter';
 import { ZIP_TOOL_CONFIGS } from '@/lib/zip-tools';
 import SchemaMarkup, { createToolSchema } from '@/components/sections/SchemaMarkup';
@@ -78,19 +79,7 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
   });
 
   
-const faqs = [
-  { question: tCommon('faq1Q'), answer: tCommon('faq1A') },
-  { question: tCommon('faq2Q'), answer: tCommon('faq2A') },
-  { question: tCommon('faq3Q'), answer: tCommon('faq3A') },
-  { question: tCommon('faq4Q'), answer: tCommon('faq4A') },
-  { question: tCommon('faq5Q'), answer: tCommon('faq5A') },
-];
-
-const howToSteps = [
-  { name: tCommon('step1Name'), text: tCommon('step1Text') },
-  { name: tCommon('step2Name'), text: tCommon('step2Text') },
-  { name: tCommon('step3Name'), text: tCommon('step3Text') },
-];
+  const { intro, faqs, steps: howToSteps } = archiveGuidance(config);
 
   const breadcrumbItems = [
     { name: tCommon('crumbHome'), href: '/' },
@@ -102,7 +91,7 @@ const howToSteps = [
   return (
     <>
       <SchemaMarkup data={schemaData} />
-      <HowToSchema name={`How to ${title}`} description={description} steps={howToSteps} totalTime="PT1M" />
+      <HowToSchema name={`How to ${title}`} description={description} steps={howToSteps} />
       <FAQSchema faqs={faqs} />
       <WebPageSchema title={title} description={description} path="/zip-to-xz" locale={locale} breadcrumb={breadcrumbItems} />
       <BreadcrumbSchema locale={locale} items={breadcrumbItems} />
@@ -119,25 +108,10 @@ const howToSteps = [
           <ZipToolConverter slug={SLUG} />
           <ToolContentSection
             toolName={translatedName}
-            introduction={
-              <>
-                <p>
-                  {tCommon('intro1', { toolName: translatedName })}
-                </p>
-                <p className="mt-3">
-                  {tCommon('intro2')}
-                </p>
-              </>
-            }
-            features={[
-              { title: tCommon('feat1Title'), description: tCommon('feat1Desc') },
-              { title: tCommon('feat2Title'), description: tCommon('feat2Desc') },
-              { title: tCommon('feat3Title'), description: tCommon('feat3Desc') },
-              { title: tCommon('feat4Title'), description: tCommon('feat4Desc') },
-            ]}
+            introduction={<p>{intro}</p>}
             howToSteps={howToSteps}
             faqs={faqs}
-            supportedFormats={tCommon('supportedFmt')}
+            supportedFormats={[config.fromFormat, config.toFormat].filter((format, i, formats) => formats.indexOf(format) === i)}
             privacyNote={tCommon('privacyNote')}
           />
         </div>

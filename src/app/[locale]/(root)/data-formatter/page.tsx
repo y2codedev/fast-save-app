@@ -61,7 +61,7 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
     path: '/data-formatter',
     locale,
     featureList: ['Format and beautify JSON, XML, YAML, and CSV data', 'Real-time syntax validation with error reporting', 'Convert across file formats (JSON to YAML, CSV to JSON, etc.)', '100% Client-side browser execution with zero uploads'],
-    screenshot: '/images/og-default.png',
+    screenshot: '/images/home-og.png',
   });
 
   

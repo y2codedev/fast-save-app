@@ -21,7 +21,7 @@ export default function PdfToHtmlConverter() {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.innerHTML = "Error: Please upload a valid PDF document.";
+        messageRef.current.textContent = "Error: Please upload a valid PDF document.";
       }
       return;
     }
@@ -29,7 +29,7 @@ export default function PdfToHtmlConverter() {
     if (file.size > 35 * 1024 * 1024) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.innerHTML = "Error: File is too large. Max size is 35MB.";
+        messageRef.current.textContent = "Error: File is too large. Max size is 35MB.";
       }
       return;
     }
@@ -38,14 +38,16 @@ export default function PdfToHtmlConverter() {
     setHtmlBlobURL(null);
     setHtmlCode("");
     setConversionStep('convert');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
+  const [selectionError, setSelectionError] = useState("");
   const onDrop = (acceptedFiles: File[], rejectedFiles: any[]) => {
+    setSelectionError("");
     if (acceptedFiles.length > 0) {
       handleFileChange(acceptedFiles[0]);
     } else if (rejectedFiles.length > 0 && rejectedFiles[0]?.file) {
-      handleFileChange(rejectedFiles[0].file);
+      setSelectionError("Choose one non-empty PDF up to 35 MiB.");
     }
   };
 
@@ -53,6 +55,7 @@ export default function PdfToHtmlConverter() {
     onDrop,
     multiple: false,
     accept: { 'application/pdf': ['.pdf'] },
+    minSize: 1,
     maxSize: 35 * 1024 * 1024,
   });
 
@@ -62,21 +65,21 @@ export default function PdfToHtmlConverter() {
 
     if (messageRef.current) {
       messageRef.current.style.color = '#4f46e5';
-      messageRef.current.innerHTML = "Initializing client-side PDF vector & text parser...";
+      messageRef.current.textContent = "Initializing client-side PDF vector & text parser...";
     }
 
     try {
       const pdfjs = await import("pdfjs-dist");
-      pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.js", import.meta.url).toString();
 
       const arrayBuffer = await pdfFile.arrayBuffer();
-      const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+      const pdf = await pdfjs.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
 
       const pagesHtml: string[] = [];
 
       for (let i = 1; i <= pdf.numPages; i++) {
         if (messageRef.current) {
-          messageRef.current.innerHTML = `Extracting structure from page ${i} of ${pdf.numPages}...`;
+          messageRef.current.textContent = `Extracting structure from page ${i} of ${pdf.numPages}...`;
         }
         const page = await pdf.getPage(i);
         const textContent = await page.getTextContent();
@@ -127,7 +130,7 @@ export default function PdfToHtmlConverter() {
   </section>`);
       }
 
-      const titleName = pdfFile.name.replace(/\.[^/.]+$/, "");
+      const titleName = pdfFile.name.replace(/\.[^/.]+$/, "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
       const completeHtml = `<!DOCTYPE html>
 <html lang="en">
@@ -209,12 +212,12 @@ ${pagesHtml.join('\n')}
       setHtmlBlobURL(url);
       setHtmlCode(completeHtml);
       setConversionStep('complete');
-      if (messageRef.current) messageRef.current.innerHTML = "";
+      if (messageRef.current) messageRef.current.textContent = "";
     } catch (error) {
       console.error("PDF to HTML error:", error);
       if (messageRef.current) {
         messageRef.current.style.color = "#ef4444";
-        messageRef.current.innerHTML = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
+        messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
       }
     } finally {
       setIsLoading(false);
@@ -235,7 +238,7 @@ ${pagesHtml.join('\n')}
     setHtmlBlobURL(null);
     setHtmlCode("");
     setConversionStep('upload');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
   return (
@@ -338,6 +341,7 @@ ${pagesHtml.join('\n')}
                           ${isDragActive ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/10" : "border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50"}`}
                       >
                         <input {...getInputProps()} />
+                        {selectionError && <p role="alert">{selectionError}</p>}
                         <div className="flex flex-col items-center justify-center space-y-3">
                           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg inline-flex items-center whitespace-nowrap justify-center">
                             <FiUpload className="text-xl sm:text-2xl text-white" />

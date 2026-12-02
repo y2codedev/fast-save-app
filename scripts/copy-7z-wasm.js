@@ -27,3 +27,15 @@ filesToCopy.forEach((f) => {
 });
 
 console.log('7z-wasm binary files copied to public/wasm/ successfully.');
+
+const mediaDir = path.join(destDir, 'media');
+fs.mkdirSync(mediaDir, {recursive: true});
+const ffmpegClient = path.dirname(require.resolve('@ffmpeg/ffmpeg/worker'));
+for (const name of ['worker.js', 'const.js', 'errors.js']) {
+  fs.copyFileSync(path.join(ffmpegClient, name), path.join(mediaDir, name));
+}
+const core = path.resolve(path.dirname(require.resolve('@ffmpeg/core')), '../esm');
+for (const name of ['ffmpeg-core.js', 'ffmpeg-core.wasm']) {
+  fs.copyFileSync(path.join(core, name), path.join(mediaDir, name));
+}
+fs.copyFileSync(require.resolve('browser-image-compression'), path.join(mediaDir, 'image-compression.js'));

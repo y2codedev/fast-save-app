@@ -1,5 +1,7 @@
 "use client";
 
+import DOMPurify from "dompurify";
+
 import { useRef, useState } from "react";
 import { FiUpload, FiFileText, FiDownload, FiCheck, FiFile } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,10 +17,10 @@ export default function WordToPdfConverter() {
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
   const handleFileChange = (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.docx') && !file.name.toLowerCase().endsWith('.doc')) {
+    if (!file.name.toLowerCase().endsWith('.docx')) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.innerHTML = "Error: Please upload a valid Microsoft Word (.docx or .doc) file.";
+        messageRef.current.textContent = "Error: Please upload a valid Microsoft Word (.docx) file.";
       }
       return;
     }
@@ -26,7 +28,7 @@ export default function WordToPdfConverter() {
     if (file.size > 30 * 1024 * 1024) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.innerHTML = "Error: File is too large. Max size is 30MB.";
+        messageRef.current.textContent = "Error: File is too large. Max size is 30MB.";
       }
       return;
     }
@@ -34,14 +36,16 @@ export default function WordToPdfConverter() {
     setWordFile(file);
     setPdfBlobURL(null);
     setConversionStep('convert');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
+  const [selectionError, setSelectionError] = useState("");
   const onDrop = (acceptedFiles: File[], rejectedFiles: any[]) => {
+    setSelectionError("");
     if (acceptedFiles.length > 0) {
       handleFileChange(acceptedFiles[0]);
     } else if (rejectedFiles.length > 0 && rejectedFiles[0]?.file) {
-      handleFileChange(rejectedFiles[0].file);
+      setSelectionError("Choose one non-empty DOCX up to 30 MiB.");
     }
   };
 
@@ -50,8 +54,8 @@ export default function WordToPdfConverter() {
     multiple: false,
     accept: {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-      'application/msword': ['.doc'],
     },
+    minSize: 1,
     maxSize: 30 * 1024 * 1024,
   });
 
@@ -61,7 +65,7 @@ export default function WordToPdfConverter() {
 
     if (messageRef.current) {
       messageRef.current.style.color = '#4f46e5';
-      messageRef.current.innerHTML = "Parsing Microsoft Word document styling & layout...";
+      messageRef.current.textContent = "Parsing Microsoft Word document styling & layout...";
     }
 
     try {
@@ -70,10 +74,10 @@ export default function WordToPdfConverter() {
       // Import mammoth for Word XML to styled HTML translation
       const mammoth = await import("mammoth");
       const htmlResult = await mammoth.convertToHtml({ arrayBuffer });
-      const renderedHtml = htmlResult.value;
+      const renderedHtml = DOMPurify.sanitize(htmlResult.value, { USE_PROFILES: { html: true } });
 
       if (messageRef.current) {
-        messageRef.current.innerHTML = "Compiling vector PDF pages in your browser memory...";
+        messageRef.current.textContent = "Compiling vector PDF pages in your browser memory...";
       }
 
       // Create an offscreen document container for PDF printing
@@ -85,9 +89,7 @@ export default function WordToPdfConverter() {
       container.style.fontSize = "14px";
       container.style.lineHeight = "1.6";
       container.innerHTML = renderedHtml || "<p>Document contained no renderable text or tables.</p>";
-      document.body.appendChild(container);
-      container.style.position = "absolute";
-      container.style.left = "-9999px";
+      // html2pdf mounts its own measured clone before rendering.
 
       // Import html2pdf for rendering DOM to PDF Blob
       const html2pdfModule = await import("html2pdf.js");
@@ -102,17 +104,16 @@ export default function WordToPdfConverter() {
       };
 
       const pdfBlob: Blob = await html2pdf().set(opt).from(container).output("blob");
-      document.body.removeChild(container);
 
       const url = URL.createObjectURL(pdfBlob);
       setPdfBlobURL(url);
       setConversionStep('complete');
-      if (messageRef.current) messageRef.current.innerHTML = "";
+      if (messageRef.current) messageRef.current.textContent = "";
     } catch (error) {
       console.error("Word to PDF error:", error);
       if (messageRef.current) {
         messageRef.current.style.color = "#ef4444";
-        messageRef.current.innerHTML = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
+        messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
       }
     } finally {
       setIsLoading(false);
@@ -126,7 +127,7 @@ export default function WordToPdfConverter() {
     setWordFile(null);
     setPdfBlobURL(null);
     setConversionStep('upload');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
   return (
@@ -229,6 +230,7 @@ export default function WordToPdfConverter() {
                           ${isDragActive ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/10" : "border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50"}`}
                       >
                         <input {...getInputProps()} />
+                        {selectionError && <p role="alert">{selectionError}</p>}
                         <div className="flex flex-col items-center justify-center space-y-3">
                           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg inline-flex items-center whitespace-nowrap justify-center">
                             <FiUpload className="text-xl sm:text-2xl text-white" />

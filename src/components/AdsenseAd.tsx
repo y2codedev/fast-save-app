@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { usePathname } from '@/i18n/routing'
+import { usePathname } from 'next/navigation';
 import {
   ADS_CLIENT_ID,
   canShowAds,

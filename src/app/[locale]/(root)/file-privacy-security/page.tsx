@@ -67,7 +67,7 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
       examples: 'Merge PDF, PDF to JPG, Image to PDF, Protect PDF, Unlock PDF, Split PDF',
       location: 'Local Browser Sandbox (Client-Side)',
       uploaded: false,
-      retention: '0 Seconds (Transient device RAM only)',
+      retention: 'Processed on-device; saved downloads remain on your device',
       tech: 'pdf-lib / PDF.js / WebAssembly',
     },
     {
@@ -75,7 +75,7 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
       examples: 'Image Compressor, Resize Image, Image Editor, Background Remover',
       location: 'Local Browser Sandbox (Client-Side)',
       uploaded: false,
-      retention: '0 Seconds (Transient device RAM only)',
+      retention: 'Processed on-device; saved downloads remain on your device',
       tech: 'HTML5 Canvas / WebGL / On-Device Neural Model',
     },
     {
@@ -83,7 +83,7 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
       examples: 'Video Compressor, Video Trimmer, Video to GIF, Audio Converter, Audio Trimmer',
       location: 'Local Browser Sandbox (Client-Side)',
       uploaded: false,
-      retention: '0 Seconds (Transient device RAM only)',
+      retention: 'Processed on-device; saved downloads remain on your device',
       tech: 'FFmpeg WebAssembly (Local CPU / Multi-threading)',
     },
     {
@@ -91,7 +91,7 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
       examples: 'Create ZIP, Unzip ZIP, Edit ZIP, Merge ZIP, 7Z / TAR / GZ / BZ2 / XZ Converters',
       location: 'Local Browser Sandbox (Client-Side)',
       uploaded: false,
-      retention: '0 Seconds (Transient device RAM only)',
+      retention: 'Processed on-device; saved downloads remain on your device',
       tech: 'Client JSZip / Libarchive WebAssembly',
     },
   ];
@@ -110,12 +110,12 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
     {
       question: 'How do I erase my processed files from temporary memory?',
       answer:
-        'All client-side file data exists solely in transient browser heap memory while the tab is open. As soon as you navigate away, reload the page, or close the browser tab, your web browser automatically releases and reclaims the allocated memory.',
+        'Closing the tab ends the conversion session. The browser manages memory reclamation. Original files and copies saved to Downloads remain on your device until you remove them.',
     },
     {
       question: 'Why do very large files sometimes fail to convert?',
       answer:
-        'Because processing is executed directly on your device rather than a cloud server farm, available memory is bounded by your device hardware (RAM) and browser memory limits. Very large 4K videos or massive multi-gigabyte archives may exhaust available browser memory. If this happens, your browser simply halts the task without saving any residual data.',
+        'Because processing is executed directly on your device rather than a cloud server farm, available memory is bounded by your device hardware (RAM) and browser memory limits. Very large 4K videos or massive multi-gigabyte archives may exhaust available browser memory. Try a smaller input and keep the original file until you have checked the result.',
     },
     {
       question: 'Where can I read about cookies, website analytics, and advertising?',
@@ -379,7 +379,7 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
               </p>
               <ul className="list-disc ps-6 space-y-2">
                 <li>
-                  <strong>Device Memory (RAM) Limitations:</strong> Web browsers impose strict per-tab memory quotas (typically between 500 MB and 2 GB depending on your device and browser architecture). Very large files may cause browser tabs to display an out-of-memory error.
+                  <strong>Device Memory (RAM) Limitations:</strong> Available memory varies by device and browser. Very large files may cause browser tabs to display an out-of-memory error.
                 </li>
                 <li>
                   <strong>CPU &amp; Battery Usage:</strong> Complex conversions (such as high-definition video compression via FFmpeg WebAssembly) utilize your device’s local CPU cores. This may temporarily increase CPU utilization and fan activity during intensive processing.

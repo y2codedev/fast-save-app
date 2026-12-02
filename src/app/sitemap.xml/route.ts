@@ -1,5 +1,5 @@
 import { getSiteUrl, getAlternateLanguages } from '@/lib/seo';
-import { locales, defaultLocale } from '@/i18n/routing';
+import { indexedLocales as locales, defaultLocale } from '@/i18n/routing';
 import { ALL_TOOLS, NOINDEX_TOOLS } from '@/lib/constants';
 import { NextResponse } from 'next/server';
 

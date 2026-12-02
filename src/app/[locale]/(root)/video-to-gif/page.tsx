@@ -60,17 +60,14 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
 
   
 const faqs = [
-  { question: 'Is this tool free to use?', answer: 'Yes, this tool is 100% free with no hidden fees or signups required.' },
-  { question: 'Are my files uploaded to a server?', answer: 'No. All processing happens locally in your web browser. Your files never leave your device, ensuring total privacy.' },
-  { question: 'Is there a file size limit?', answer: 'Since processing happens in your browser, the limit depends on your device RAM, usually supporting files up to several hundred megabytes.' },
-  { question: 'Does this work on mobile devices?', answer: 'Yes! The tool works seamlessly on both desktop and mobile browsers.' },
-  { question: 'What browsers are supported?', answer: 'We support all modern browsers including Chrome, Safari, Firefox, and Edge.' },
+  { question: "What happens to sound and frame size?", answer: "GIF has no audio track. The encoder samples 10 frames per second and scales the animation to 500 pixels wide." },
+  { question: 'Is there a file size limit?', answer: 'Long clips and high frame rates can make GIF output much larger than the source. Trim the clip before exporting.' },
 ];
 
 const howToSteps = [
-  { name: 'Upload File', text: 'Select or drag and drop your file into the tool.' },
-  { name: 'Process', text: 'Click the action button to begin processing. Wait a few moments.' },
-  { name: 'Download', text: 'Once completed, download your newly processed file directly to your device.' },
+  { name: 'Select input', text: "Select a short clip up to 100 MiB." },
+  { name: 'Process', text: "Choose Convert to GIF." },
+  { name: 'Save output', text: "Open the GIF in a browser and check its motion and size." },
 ];
 
   const breadcrumbItems = [
@@ -117,7 +114,7 @@ const howToSteps = [
             ]}
             howToSteps={howToSteps}
             faqs={faqs}
-            supportedFormats="Supports all standard formats."
+            supportedFormats={["Video clip", "Animated GIF"]}
             privacyNote="Your files are completely safe. All processing happens in your browser and files are never uploaded to any server."
           />
         </div>

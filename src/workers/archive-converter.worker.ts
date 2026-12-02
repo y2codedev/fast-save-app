@@ -15,6 +15,18 @@ export type WorkerOutputMessage =
   | { type: 'complete'; outputBuffer: ArrayBuffer; outputName: string; splitFiles?: { name: string; buffer: ArrayBuffer }[] }
   | { type: 'error'; message: string };
 
+function hasTarSignature(fs: FileSystem, path: string): boolean {
+  if (fs.isDir(fs.stat(path).mode)) return false;
+  const stream = fs.open(path, 'r');
+  try {
+    const signature = new Uint8Array(5);
+    fs.read(stream, signature, 0, signature.length, 257);
+    return String.fromCharCode(...signature) === 'ustar';
+  } finally {
+    fs.close(stream);
+  }
+}
+
 function cleanDirRecursive(fs: FileSystem, path: string): void {
   try {
     const entries = fs.readdir(path).filter((name: string) => name !== '.' && name !== '..');
@@ -186,7 +198,7 @@ self.onmessage = async (event: MessageEvent<WorkerInputMessage>): Promise<void> 
 
       // Stage 2: Write archive to virtual filesystem
       self.postMessage({ type: 'status', stage: 'Reading archive' });
-      const ext = inputName.includes('.') ? inputName.slice(inputName.lastIndexOf('.')) : '.zip';
+      const ext = inputName.match(/(?:\.tar)?\.[a-z0-9]+$/i)?.[0].toLowerCase() || '.zip';
       const stagedInput = `input_archive${ext}`;
       try {
         sevenZip.FS.writeFile(stagedInput, inputData);
@@ -227,7 +239,14 @@ self.onmessage = async (event: MessageEvent<WorkerInputMessage>): Promise<void> 
       }
 
       // If extracting a compressed tarball resulted in a single .tar file, unpack the tarball
-      if (extractedItems.length === 1 && extractedItems[0].toLowerCase().endsWith('.tar')) {
+      const compressedStream = /\.(?:gz|bz2|xz|tgz|tbz2|txz)$/i.test(ext);
+      const singleEntry = extractedItems[0];
+      const innerPath = `/work/${singleEntry}`;
+      const tarPayload = compressedStream && extractedItems.length === 1 && (
+        singleEntry.toLowerCase().endsWith('.tar') ||
+        hasTarSignature(sevenZip.FS, innerPath)
+      );
+      if (tarPayload) {
         self.postMessage({ type: 'status', stage: 'Unpacking internal tar archive' });
         try {
           sevenZip.FS.mkdir('/work_tar');

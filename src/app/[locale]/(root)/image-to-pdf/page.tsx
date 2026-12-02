@@ -1,3 +1,4 @@
+import { Link as SiteLink } from '@/i18n/routing';
 import { Metadata } from 'next';
 import React from 'react';
 import SchemaMarkup, { createToolSchema } from '@/components/sections/SchemaMarkup';
@@ -106,13 +107,13 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
             introduction={
               <>
                 <p>
-                  Image to PDF Converter is a free online tool that combines one or multiple images into a single PDF document, directly in your web browser. Whether you're scanning documents with your phone, creating a photo album, submitting an assignment, or building a portfolio — converting images to PDF is the universal solution for sharing, printing, and archiving visual content professionally.
+                  Image to PDF Converter is a free online tool that combines one or multiple images into a single PDF document, directly in your web browser. Whether you&apos;re scanning documents with your phone, creating a photo album, submitting an assignment, or building a portfolio — converting images to PDF is the universal solution for sharing, printing, and archiving visual content professionally.
                 </p>
                 <p className="mt-3">
                   Our converter supports JPG, PNG, WebP, GIF, BMP, and TIFF formats. You can upload multiple images at once and arrange them in any order before generating the PDF. Choose from standard page sizes (A4, US Letter) or fit each image to its own custom page. Images are embedded at their original resolution, ensuring no quality loss in the output PDF.
                 </p>
                 <p className="mt-3">
-                  Since all conversion happens in your browser, your images are completely private — no files are uploaded to servers. The result is a clean, standards-compliant PDF file ready to share, print, or archive. After converting, you can <strong><a href="/protect-pdf" className="text-indigo-600 dark:text-indigo-400 hover:underline">add a password</a></strong> or <strong><a href="/merge-pdf" className="text-indigo-600 dark:text-indigo-400 hover:underline">merge it with other PDFs</a></strong>.
+                  Since all conversion happens in your browser, your images are completely private — no files are uploaded to servers. The result is a clean, standards-compliant PDF file ready to share, print, or archive. After converting, you can <strong><SiteLink href="/protect-pdf" className="text-indigo-600 dark:text-indigo-400 hover:underline">add a password</SiteLink></strong> or <strong><SiteLink href="/merge-pdf" className="text-indigo-600 dark:text-indigo-400 hover:underline">merge it with other PDFs</SiteLink></strong>.
                 </p>
               </>
             }

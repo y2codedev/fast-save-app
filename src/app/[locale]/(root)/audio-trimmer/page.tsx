@@ -1,3 +1,4 @@
+import { Link as SiteLink } from '@/i18n/routing';
 import { Metadata } from 'next';
 import React from 'react';
 import SchemaMarkup, { createToolSchema } from '@/components/sections/SchemaMarkup';
@@ -106,13 +107,13 @@ const Page = async ({ params }: { params: Promise<{ locale: string }> }) => {
             introduction={
               <>
                 <p>
-                  Audio Trimmer is a free online tool that lets you precisely cut and trim any audio file — entirely in your web browser without any file uploads. Whether you're creating a ringtone, editing a podcast clip, removing silence from a recording, or extracting a specific musical phrase, our trimmer delivers studio-quality results in seconds.
+                  Audio Trimmer is a free online tool that lets you precisely cut and trim any audio file — entirely in your web browser without any file uploads. Whether you&apos;re creating a ringtone, editing a podcast clip, removing silence from a recording, or extracting a specific musical phrase, our trimmer delivers studio-quality results in seconds.
                 </p>
                 <p className="mt-3">
                   Built on FFmpeg WebAssembly, our Audio Trimmer supports all major audio formats including MP3, WAV, OGG, AAC, FLAC, M4A, and AIFF. You can set precise start and end times to the millisecond, apply optional fade-in and fade-out effects, and download the trimmed result in the original audio format — no quality loss in stream copy mode.
                 </p>
                 <p className="mt-3">
-                  The tool is ideal for podcast editors, musicians, content creators, and anyone who works with audio. After trimming, you may want to <strong><a href="/audio" className="text-indigo-600 dark:text-indigo-400 hover:underline">convert the audio format</a></strong> or <strong><a href="/video-trimmer" className="text-indigo-600 dark:text-indigo-400 hover:underline">trim the source video</a></strong> it was extracted from.
+                  The tool is ideal for podcast editors, musicians, content creators, and anyone who works with audio. After trimming, you may want to <strong><SiteLink href="/audio" className="text-indigo-600 dark:text-indigo-400 hover:underline">convert the audio format</SiteLink></strong> or <strong><SiteLink href="/video-trimmer" className="text-indigo-600 dark:text-indigo-400 hover:underline">trim the source video</SiteLink></strong> it was extracted from.
                 </p>
               </>
             }

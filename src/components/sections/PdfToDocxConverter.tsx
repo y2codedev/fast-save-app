@@ -1,14 +1,15 @@
 "use client";
 
 import { Button, FileUploader } from "@/constants";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FiUpload, FiFileText, FiDownload, FiCheck, FiFile } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from 'next-intl';
 
+import { PDF_TO_WORD_MAX_BYTES, PDF_TO_WORD_MAX_MIB } from '@/lib/document-limits';
+
 function PdfToDocxConverter() {
   const t = useTranslations('PdfToDocx');
-  const adsenseSlotId = process.env.NEXT_PUBLIC_GOOGLE_ADS_SLOT_ID as string;
   
   const [isLoading, setIsLoading] = useState(false);
   const [docxBlobURL, setDocxBlobURL] = useState<string | null>(null);
@@ -16,21 +17,15 @@ function PdfToDocxConverter() {
   const [conversionStep, setConversionStep] = useState<'upload' | 'convert' | 'complete'>('upload');
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
-  const handleFileChange = (file: File) => {
-    if (file.type !== 'application/pdf') {
-      if (messageRef.current) messageRef.current.innerHTML = "Error: Please upload a valid PDF file.";
-      return;
-    }
-    
-    if (file.size > 20 * 1024 * 1024) {
-      if (messageRef.current) messageRef.current.innerHTML = "Error: File is too large. Max size is 20MB.";
-      return;
-    }
+  useEffect(() => () => {
+    if (docxBlobURL) URL.revokeObjectURL(docxBlobURL);
+  }, [docxBlobURL]);
 
+  const handleFileChange = (file: File) => {
     setPdfFile(file);
     setDocxBlobURL(null);
     setConversionStep('convert');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
   const convertToDocx = async () => {
@@ -39,23 +34,26 @@ function PdfToDocxConverter() {
     
     if (messageRef.current) {
       messageRef.current.style.color = '#4f46e5';
-      messageRef.current.innerHTML = "Initializing client-side PDF parser...";
+      messageRef.current.textContent = "Initializing client-side PDF parser...";
     }
 
+    let task: ReturnType<typeof import("pdfjs-dist").getDocument> | undefined;
     try {
       const pdfjs = await import("pdfjs-dist");
-      pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.js", import.meta.url).toString();
 
       const arrayBuffer = await pdfFile.arrayBuffer();
-      const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+      task = pdfjs.getDocument({ data: arrayBuffer, isEvalSupported: false });
+      const pdf = await task.promise;
 
       const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import("docx");
 
-      const docChildren: any[] = [];
+      const docChildren: InstanceType<typeof Paragraph>[] = [];
+      let hasText = false;
 
       for (let i = 1; i <= pdf.numPages; i++) {
         if (messageRef.current) {
-          messageRef.current.innerHTML = `Extracting layout from page ${i} of ${pdf.numPages}...`;
+          messageRef.current.textContent = `Extracting layout from page ${i} of ${pdf.numPages}...`;
         }
         const page = await pdf.getPage(i);
         const textContent = await page.getTextContent();
@@ -87,6 +85,7 @@ function PdfToDocxConverter() {
           const cleanText = lineText.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, '');
           if (!cleanText.trim()) continue;
 
+          hasText = true;
           let size = Math.round(avgFontSize * 2);
           if (size < 16) size = 16;
           if (size > 48) size = 48;
@@ -111,16 +110,12 @@ function PdfToDocxConverter() {
         }
       }
 
-      if (docChildren.length === 0) {
-        docChildren.push(
-          new Paragraph({
-            text: "No recognizable text layer found in this PDF document (the file may consist of scanned image pages without OCR text layers).",
-          })
-        );
+      if (!hasText) {
+        throw new Error("No selectable text found. Run OCR on scanned pages before converting.");
       }
 
       if (messageRef.current) {
-        messageRef.current.innerHTML = "Structuring Microsoft Word (.docx) file...";
+        messageRef.current.textContent = "Structuring Microsoft Word (.docx) file...";
       }
 
       const doc = new Document({
@@ -136,15 +131,15 @@ function PdfToDocxConverter() {
       const url = URL.createObjectURL(blob);
       setDocxBlobURL(url);
       setConversionStep('complete');
-      if (messageRef.current) messageRef.current.innerHTML = "";
+      if (messageRef.current) messageRef.current.textContent = "";
     } catch (error) {
       console.error("Conversion error:", error);
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.innerHTML = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
+        messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
       }
     } finally {
-      setIsLoading(false);
+      try { await task?.destroy(); } finally { setIsLoading(false); }
     }
   };
 
@@ -152,7 +147,7 @@ function PdfToDocxConverter() {
     setPdfFile(null);
     setDocxBlobURL(null);
     setConversionStep('upload');
-    if (messageRef.current) messageRef.current.innerHTML = "";
+    if (messageRef.current) messageRef.current.textContent = "";
   };
 
   return (
@@ -249,6 +244,7 @@ function PdfToDocxConverter() {
                     <FileUploader 
                       videoFile={pdfFile} 
                       handleFileChange={handleFileChange} 
+                      maxSize={PDF_TO_WORD_MAX_BYTES}
                       accept={{ 'application/pdf': ['.pdf'] }}
                       title={t('uploadTitle')}
                       subtitle={t('uploadDesc')}
@@ -256,7 +252,7 @@ function PdfToDocxConverter() {
                       browseText={t('uploadBrowseText')}
                     />
                     <div className="text-center text-gray-500 dark:text-gray-400">
-                      <p>{t('supportedFormat')}</p>
+                      <p>{t('supportedFormat', { limit: PDF_TO_WORD_MAX_MIB })}</p>
                     </div>
                   </motion.div>
                 )}
@@ -284,7 +280,7 @@ function PdfToDocxConverter() {
                       </div>
                     </div>
                     
-                    <p ref={messageRef} className="text-center text-sm text-red-500 font-mono"></p>
+                    <p role="status" ref={messageRef} className="text-center text-sm text-red-500 font-mono"></p>
 
                     <div className="flex flex-col sm:flex-row gap-3">
                       <button

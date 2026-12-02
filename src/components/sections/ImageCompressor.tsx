@@ -86,6 +86,7 @@ export default function ImageCompressor() {
             setLoading(false)
         }
         img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
             setError('Failed to load image. Please try another file.')
             setLoading(false)
         }
@@ -130,6 +131,7 @@ export default function ImageCompressor() {
                 maxSizeMB: 1,
                 maxWidthOrHeight: 1920,
                 useWebWorker: true,
+                libURL: new URL("/wasm/media/image-compression.js", window.location.origin).href,
                 fileType: processedFile.type.includes('png') ? 'image/png' : 'image/jpeg',
             })
 
@@ -156,7 +158,7 @@ export default function ImageCompressor() {
 
         const link = document.createElement('a')
         link.href = compressed.src
-        link.download = `compressed-${fileRef.current?.files?.[0]?.name || 'image'}`
+        link.download = `compressed-${original?.file?.name.replace(/\.[^.]+$/, '') || 'image'}.${compressed.file?.type === 'image/png' ? 'png' : 'jpg'}`
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)
