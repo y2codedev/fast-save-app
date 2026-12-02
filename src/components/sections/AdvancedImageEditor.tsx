@@ -9,7 +9,8 @@ import {
   RotateCw, RotateCcw, Download, ArrowLeft, Sliders, Palette, Zap, Undo, 
   Settings2, ImagePlus, Upload
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatPercent } from '@/lib/formatters';
 
 type Tool = 'resize' | 'crop' | 'mirror' | 'rotate' | 'compress' | 'convert' | 'filter';
 
@@ -23,6 +24,7 @@ function centerAspectCrop(mediaWidth: number, mediaHeight: number, aspect: numbe
 
 export default function AdvancedImageEditor() {
   const t = useTranslations('ImageEditor');
+  const locale = useLocale();
   
   const [file, setFile] = useState<File | null>(null);
   const [imageSrc, setImageSrc] = useState<string>('');
@@ -271,14 +273,15 @@ export default function AdvancedImageEditor() {
       {!file || !imageSrc ? (
         <div className="max-w-3xl mx-auto py-12 px-4">
           <div className="text-center mb-8">
-            <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-4">{t('titleMain')}</h1>
+            <div aria-hidden="true" className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-4">{t('titleMain')}</div>
             <p className="text-lg text-gray-600 dark:text-gray-400">{t('subtitle')}</p>
           </div>
           <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-3xl p-12 text-center hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer relative mb-16">
             <input 
               type="file" 
               accept="image/*" 
-              onChange={onFileChange} 
+              onChange={onFileChange}
+              aria-label={t('uploadTitle')}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <div className="w-20 h-20 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl inline-flex items-center whitespace-nowrap justify-center mx-auto mb-6">
@@ -413,7 +416,7 @@ export default function AdvancedImageEditor() {
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
                             <label className="text-sm font-medium text-gray-700 dark:text-gray-300 block">{t('quality')}</label>
-                            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{quality}%</span>
+                            <span dir="ltr" className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{formatPercent(quality, locale)}</span>
                           </div>
                           <input 
                             type="range" min="1" max="100" value={quality} 
@@ -465,15 +468,15 @@ export default function AdvancedImageEditor() {
               
               <div className="relative z-10 max-w-full max-h-full inline-flex items-center whitespace-nowrap justify-center bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
                 {activeTool === 'crop' ? (
-                  <ReactCrop
+                <ReactCrop
                     crop={crop}
                     onChange={(_, percentCrop) => setCrop(percentCrop)}
                     onComplete={(c) => setCompletedCrop(c)}
                   >
-                    <img ref={imageRef} src={imageSrc} onLoad={onImageLoad} alt="Preview" className="max-w-full max-h-[70vh] object-contain" />
+                    <img ref={imageRef} src={imageSrc} onLoad={onImageLoad} alt={t('previewAlt')} className="max-w-full max-h-[70vh] object-contain" />
                   </ReactCrop>
                 ) : (
-                  <img ref={imageRef} src={imageSrc} onLoad={onImageLoad} alt="Preview" className="max-w-full max-h-[70vh] object-contain drop-shadow-md" />
+                  <img ref={imageRef} src={imageSrc} onLoad={onImageLoad} alt={t('previewAlt')} className="max-w-full max-h-[70vh] object-contain drop-shadow-md" />
                 )}
               </div>
             </div>

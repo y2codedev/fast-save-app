@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 
 function VideoTrimmer() {
   const t = useTranslations('VideoTrimmer');
+  const commonT = useTranslations('Common');
   const ffmpegRef = useRef<any>(null);
   const [loaded, setLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -55,13 +56,15 @@ function VideoTrimmer() {
         await loadMediaEngine(ffmpeg);
 
         if (messageRef.current) {
-          messageRef.current.textContent = "🔒 100% Private — Local processor ready!";
+          messageRef.current.textContent = commonT('processorReady');
         }
         setLoaded(true);
       } catch (error) {
         console.error("FFmpeg load error:", error);
         if (messageRef.current) {
-          messageRef.current.textContent = `Error loading processor: ${error instanceof Error ? error.message : String(error)}`;
+          messageRef.current.textContent = commonT('errorLoadingProcessor', {
+            error: error instanceof Error ? error.message : String(error),
+          });
         }
         throw error;
       } finally {
@@ -219,7 +222,7 @@ function VideoTrimmer() {
   const trimVideo = async () => {
     if (!videoFile) return;
     if (startTime >= endTime) {
-      alert("Start time must be before end time");
+      if (messageRef.current) messageRef.current.textContent = t('errors.startBeforeEnd');
       return;
     }
 
@@ -248,7 +251,7 @@ function VideoTrimmer() {
         "-c", "copy",
         outputName
       ]);
-      if (exitCode !== 0) throw new Error("This file could not be converted. Check its format and try another file.");
+      if (exitCode !== 0) throw new Error(commonT('convertFailedCheckFormat'));
 
       const data: any = await ffmpeg.readFile(outputName);
       const videoBlob = new Blob([data], { type: `video/${ext === 'mov' ? 'mp4' : ext}` });
@@ -257,7 +260,11 @@ function VideoTrimmer() {
       setConversionStep('complete');
     } catch (error) {
       console.error("Trim error:", error);
-      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) {
+        messageRef.current.textContent = commonT('errorWithDetail', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -410,7 +417,7 @@ function VideoTrimmer() {
               </div>
 
               {/* Music Player Range Slider (From 0:00 to trimmedLength) */}
-              <div className="relative pt-2 pb-1 px-1">
+              <div dir="ltr" className="relative pt-2 pb-1 px-1">
                 {/* Seek Bar Track */}
                 <div className="relative h-2 w-full bg-gray-700/80 rounded-full inline-flex items-center whitespace-nowrap cursor-pointer group">
                   {/* Progress Fill — no CSS transition so it tracks every rAF frame */}
@@ -471,7 +478,7 @@ function VideoTrimmer() {
                 </span>
               </div>
 
-              <div className="relative h-14 flex items-center select-none touch-none" ref={trackRef}>
+              <div dir="ltr" className="relative h-14 flex items-center select-none touch-none" ref={trackRef}>
                 {/* Full Video Track — clickable background to jump */}
                 <div
                   className="absolute w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden cursor-pointer"

@@ -3,63 +3,67 @@ import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import VisualBreadcrumb from '@/components/ui/VisualBreadcrumb';
 import { Metadata } from 'next';
 import React from 'react';
+import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
-import { getCanonicalUrl, getAlternateLanguages } from '@/lib/seo';
+import { buildLocalizedMetadata } from '@/lib/seo';
 import AllToolsHub from '@/components/sections/AllToolsHub';
+import { ArrowRightIcon } from '@heroicons/react/24/outline';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const title = 'All Free Online File Tools — Convert, Compress & Edit | ConvertAllNow';
-  const description = 'Browse ConvertAllNow PDF, image, video, audio, and archive tools with direct links to each available utility.';
+  const t = await getTranslations({ locale, namespace: 'SitemapPage' });
 
-  return {
-    title, description,
-    robots: { index: false, follow: true },
-    alternates: {
-      canonical: getCanonicalUrl(locale, '/sitemap'),
-      languages: getAlternateLanguages('/sitemap'),
-    },
-  };
+  return buildLocalizedMetadata({
+    locale,
+    path: '/sitemap',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    noindex: true,
+  });
 }
-
-const staticPages = [
-  { name: 'Home', path: '/', desc: 'ConvertAllNow homepage with instant tool navigation' },
-  { name: 'File Privacy & Processing', path: '/file-privacy-security', desc: 'Detailed breakdown of in-browser client-side file processing, local memory handling, and security' },
-  { name: 'About Us', path: '/about', desc: 'Learn about our team, developer mission, and technical standards' },
-  { name: 'Contact & Support', path: '/contact', desc: 'Get support or send feedback directly to the development team' },
-  { name: 'Privacy Policy', path: '/privacy', desc: 'How ConvertAllNow handles personal information, cookies, analytics, advertising, and user privacy rights' },
-  { name: 'Terms of Use', path: '/terms', desc: 'Terms governing service usage, acceptable use, copyright responsibilities, and legal disclaimers' },
-];
 
 export default async function SitemapPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const [t, breadcrumbT] = await Promise.all([
+    getTranslations({ locale, namespace: 'SitemapPage' }),
+    getTranslations({ locale, namespace: 'Breadcrumb' }),
+  ]);
+
+  const staticPages = [
+    { name: t('staticPages.home.name'), path: '/', desc: t('staticPages.home.desc') },
+    { name: t('staticPages.security.name'), path: '/file-privacy-security', desc: t('staticPages.security.desc') },
+    { name: t('staticPages.about.name'), path: '/about', desc: t('staticPages.about.desc') },
+    { name: t('staticPages.contact.name'), path: '/contact', desc: t('staticPages.contact.desc') },
+    { name: t('staticPages.privacy.name'), path: '/privacy', desc: t('staticPages.privacy.desc') },
+    { name: t('staticPages.terms.name'), path: '/terms', desc: t('staticPages.terms.desc') },
+  ];
 
   const breadcrumbItems = [
-    { name: 'Home', href: '/' },
-    { name: 'All Tools', href: '/sitemap' },
+    { name: breadcrumbT('home'), href: '/' },
+    { name: t('breadcrumbLabel'), href: '/sitemap' },
   ];
 
   return (
     <>
       <WebPageSchema
-        title="All Free Online File Tools"
-        description="Browse the available ConvertAllNow tools and platform documentation."
+        title={t('metaTitle')}
+        description={t('metaDescription')}
         path="/sitemap"
         locale={locale}
         breadcrumb={breadcrumbItems}
       />
       <BreadcrumbSchema locale={locale} items={breadcrumbItems} />
 
-      <div className="w-full min-h-screen bg-slate-50 dark:bg-gray-950 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="w-full min-h-screen bg-slate-50 dark:bg-gray-950 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 text-start">
         <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12">
           <VisualBreadcrumb items={breadcrumbItems} />
 
           <div className="text-center space-y-4 max-w-3xl mx-auto">
             <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              All Free Online File Tools
+              {t('h1')}
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
-              Browse the currently available browser-based utilities for PDF documents, images, video, audio, and archives.
+              {t('subtitle')}
             </p>
           </div>
 
@@ -70,10 +74,10 @@ export default async function SitemapPage({ params }: { params: Promise<{ locale
           <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-800 p-6 sm:p-10 space-y-6">
             <div className="border-b border-gray-100 dark:border-gray-800 pb-4">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Platform Documentation &amp; Legal Policies
+                {t('docsTitle')}
               </h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Transparency, security guidelines, and legal disclosures for ConvertAllNow.
+                {t('docsSubtitle')}
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -91,9 +95,9 @@ export default async function SitemapPage({ params }: { params: Promise<{ locale
                       {page.desc}
                     </div>
                   </div>
-                  <div className="mt-4 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Read Page</span>
-                    <span>→</span>
+                  <div className="mt-4 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
+                    <span>{t('readPage')}</span>
+                    <ArrowRightIcon className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
                   </div>
                 </Link>
               ))}

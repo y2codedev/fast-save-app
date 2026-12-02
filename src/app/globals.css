@@ -14,4 +14,18 @@
   .dark body {
     @apply bg-gray-900 text-slate-50 selection:bg-indigo-400/30;
   }
+
+  html[dir="rtl"] body {
+    font-family: var(--font-arabic), var(--font-inter), sans-serif;
+  }
+
+  code, pre, kbd, samp {
+    unicode-bidi: isolate;
+  }
+}
+
+.bdi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
 }

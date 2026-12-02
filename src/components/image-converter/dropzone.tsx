@@ -5,10 +5,9 @@ import { LuFileSymlink } from "react-icons/lu";
 import { MdClose } from "react-icons/md";
 import { useDropzone } from "react-dropzone";
 import { motion, AnimatePresence } from "framer-motion";
-import bytesToSize from "@/utils/bytes-to-size";
 import fileToIcon from "@/utils/file-to-icon";
 import { useState, useEffect, useRef } from "react";
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import compressFileName from "@/utils/compress-file-name";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MdDone } from "react-icons/md";
@@ -16,8 +15,8 @@ import { Badge } from "@/components/ui/badge";
 import { BiError } from "react-icons/bi";
 import { Button } from "@/components/ui/button"
 import type { Action } from "@/constants/types";
-import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { Loader, Toast } from "@/constants";
+import { formatFileSize } from "@/lib/formatters";
 
 const extensions = {
   image: [
@@ -56,6 +55,14 @@ const extensions = {
 
 export default function Dropzone() {
   const t = useTranslations('ImageConverter');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   // variables & hooks
   const [is_hover, setIsHover] = useState<boolean>(false);
   const [actions, setActions] = useState<Action[]>([]);
@@ -106,11 +113,11 @@ export default function Dropzone() {
     accept: accepted_files,
     onDropRejected: () => {
       handleExitHover();
-      Toast("error", "Error uploading your file(s)");
+      Toast("error", t('errors.uploadError'));
     },
     onError: () => {
       handleExitHover();
-      Toast("error", "Error uploading your file(s)");
+      Toast("error", t('errors.uploadError'));
     }
   });
   const download = (action: Action) => {
@@ -231,7 +238,7 @@ export default function Dropzone() {
       if (disposed) { engine.terminate(); return; }
       ffmpegRef.current = engine;
       setIsLoaded(true);
-    }).catch(() => { if (!disposed) Toast("error", "Could not load the conversion engine. Reload the page to retry."); });
+    }).catch(() => { if (!disposed) Toast("error", t('errors.engineLoad')); });
     return () => {
       disposed = true;
       ffmpegRef.current?.terminate();
@@ -264,7 +271,7 @@ export default function Dropzone() {
                     {action.url && action.to && extensions.image.includes(action.to.toString()) ? (
                       <img 
                         src={action.url} 
-                        alt="Converted preview" 
+                        alt={t('convertedPreviewAlt')} 
                         className="object-contain w-full h-full p-2"
                       />
                     ) : (
@@ -274,21 +281,21 @@ export default function Dropzone() {
                     )}
                     <div className="absolute top-3 end-3">
                       <Badge variant="default" className="bg-emerald-500 hover:bg-emerald-600 shadow-md flex gap-1.5 items-center px-3 py-1 text-sm font-medium border-0">
-                        <MdDone className="w-4 h-4" /> Ready
+                        <MdDone className="w-4 h-4" /> {t('ready')}
                       </Badge>
                     </div>
                   </div>
 
-                  {/* Right Side: Details & Actions */}
-                  <div className="w-full md:w-1/2 flex flex-col justify-center space-y-6">
+                  {/* End Side: Details & Actions */}
+                  <div className="w-full md:w-1/2 flex flex-col justify-center space-y-6 text-start">
                     <div>
-                      <h3 className="text-xl font-bold text-gray-900 dark:text-white truncate">
+                      <h3 dir="ltr" className="text-xl font-bold text-gray-900 dark:text-white truncate">
                         {compressFileName(action.output || action.file_name)}
                       </h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5 flex items-center gap-2">
-                        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-xs font-semibold">{action.from?.toUpperCase()}</span>
-                        <span>→</span>
-                        <span className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 px-2 py-0.5 rounded text-xs font-semibold">{action.to?.toUpperCase()}</span>
+                        <span dir="ltr" className="bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-xs font-semibold">{action.from?.toUpperCase()}</span>
+                        <span className="rtl:rotate-180" aria-hidden="true">→</span>
+                        <span dir="ltr" className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 px-2 py-0.5 rounded text-xs font-semibold">{action.to?.toUpperCase()}</span>
                       </p>
                     </div>
                     
@@ -298,7 +305,7 @@ export default function Dropzone() {
                         onClick={() => download(action)}
                         className="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg h-12"
                       >
-                        Download File
+                        {t('downloadFile')}
                       </Button>
                       <Button 
                         variant="outline" 
@@ -306,7 +313,7 @@ export default function Dropzone() {
                         onClick={() => deleteAction(action)}
                         className="rounded-xl border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400 flex-1 sm:flex-none h-12 transition-colors"
                       >
-                        Remove
+                        {t('remove')}
                       </Button>
                     </div>
                   </div>
@@ -314,39 +321,39 @@ export default function Dropzone() {
               ) : (
                 <>
                   {!is_loaded && (
-                    <Skeleton className="h-full w-full -ml-8 absolute rounded-2xl" />
+                    <Skeleton className="h-full w-full -ms-8 absolute rounded-2xl" />
                   )}
             <div className="flex gap-4 items-center">
               <span className="text-2xl text-orange-600 flex items-center justify-center">
                 {action.file_type.includes("image") ? (
-                  <img src={URL.createObjectURL(action.file)} alt="preview" className="h-10 w-10 object-cover rounded-md" />
+                  <img src={URL.createObjectURL(action.file)} alt={t('previewAlt')} className="h-10 w-10 object-cover rounded-md" />
                 ) : (
                   fileToIcon(action.file_type)
                 )}
               </span>
-              <div className="flex items-center gap-1 w-96">
-                <span className="text-md font-medium overflow-x-hidden">
+              <div className="flex items-center gap-1.5 max-w-sm">
+                <span dir="ltr" className="text-md font-medium truncate">
                   {compressFileName(action.file_name)}
                 </span>
-                <span className="text-muted-foreground text-sm">
-                  ({bytesToSize(action.file_size)})
+                <span dir="ltr" className="text-muted-foreground text-sm shrink-0">
+                  ({formatFileSize(action.file_size, locale, 2, units)})
                 </span>
               </div>
             </div>
 
             {action.is_error ? (
               <Badge variant="destructive" className="flex gap-2">
-                <span>Error Converting File</span>
+                <span>{t('errorConverting')}</span>
                 <BiError />
               </Badge>
             ) : action.is_converting ? (
               <Badge variant="default" className="flex gap-2">
-                <span>Converting</span>
+                <span>{t('converting')}</span>
                 <Loader />
               </Badge>
             ) : (
               <div className="text-muted-foreground text-md flex items-center gap-4">
-                <span>Convert to</span>
+                <span>{t('convertTo')}</span>
                 <select
                   onChange={(e) => {
                     const value = e.target.value;
@@ -418,20 +425,20 @@ export default function Dropzone() {
                 variant="outline"
                 className="rounded-xl "
               >
-                Convert Another File(s)
+                {t('convertAnother')}
               </Button>
             </div>
           ) : (
             <Button
               size="lg"
               disabled={!is_ready || !is_loaded || is_converting}
-              className="rounded-xl font-semibold relative  py-4 text-md flex items-center w-44"
+              className="rounded-xl font-semibold relative py-4 text-md flex items-center min-w-44 justify-center"
               onClick={convert}
             >
               {is_converting ? (
                 <Loader />
               ) : (
-                <span className="px-3 cursor-pointer py-2 border border-transparent text-xs font-medium rounded-[8px] text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">Convert Now</span>
+                <span className="px-3 cursor-pointer py-2 border border-transparent text-xs font-medium rounded-[8px] text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">{t('convertNow')}</span>
               )}
             </Button>
           )}
@@ -459,7 +466,7 @@ export default function Dropzone() {
             <div className="flex justify-center text-6xl">
               <LuFileSymlink />
             </div>
-            <h3 className="font-medium text-2xl">Yes, right there</h3>
+            <h3 className="font-medium text-2xl">{t('dropHoverTitle')}</h3>
           </>
         ) : (
           <>

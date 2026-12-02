@@ -5,11 +5,20 @@ import { useRef, useState, useEffect } from "react";
 import { FiUpload, FiVideo, FiDownload, FiCheck, FiMinimize, FiFilm, FiScissors } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from '@/i18n/routing';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import PrivacyBadge from '@/components/ui/PrivacyBadge';
+import { formatFileSize, formatPercent } from '@/lib/formatters';
 
 function VideoCompressor() {
   const t = useTranslations('VideoCompressor');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   const ffmpegRef = useRef<any>(null);
   const [loaded, setLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -53,13 +62,15 @@ function VideoCompressor() {
         await loadMediaEngine(ffmpeg);
 
         if (messageRef.current) {
-          messageRef.current.textContent = "🔒 100% Private — Local processor ready!";
+          messageRef.current.textContent = commonT('processorReady');
         }
         setLoaded(true);
       } catch (error) {
         console.error("FFmpeg load error:", error);
         if (messageRef.current) {
-          messageRef.current.textContent = `Error loading processor: ${error instanceof Error ? error.message : String(error)}`;
+          messageRef.current.textContent = commonT('errorLoadingProcessor', {
+            error: error instanceof Error ? error.message : String(error),
+          });
         }
         throw error;
       } finally {
@@ -140,7 +151,7 @@ function VideoCompressor() {
       }
 
       const exitCode = await ffmpeg.exec(ffmpegArgs);
-      if (exitCode !== 0) throw new Error("This file could not be converted. Check its format and try another file.");
+      if (exitCode !== 0) throw new Error(commonT('convertFailedCheckFormat'));
 
       const data: any = await ffmpeg.readFile("output.mp4");
       const videoBlob = new Blob([data], { type: "video/mp4" });
@@ -150,7 +161,11 @@ function VideoCompressor() {
       setConversionStep('complete');
     } catch (error) {
       console.error("Compression error:", error);
-      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) {
+        messageRef.current.textContent = commonT('errorWithDetail', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     } finally {
       setIsLoading(false);
       setProgress(0);
@@ -168,13 +183,7 @@ function VideoCompressor() {
     setConversionStep('upload');
   };
 
-  const formatSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
+  const formatSize = (bytes: number) => formatFileSize(bytes, locale, 2, units);
 
   // Cleanup URLs on unmount
   useEffect(() => {
@@ -368,7 +377,7 @@ function VideoCompressor() {
                           <div className="space-y-2">
                             <div className="flex justify-between text-sm font-medium text-gray-700 dark:text-gray-300">
                               <span>{t('compressingStatus')}</span>
-                              <span>{progress}%</span>
+                              <span dir="ltr">{formatPercent(progress, locale)}</span>
                             </div>
                             <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
                               <div
@@ -390,7 +399,7 @@ function VideoCompressor() {
                             {isLoading ? (
                               <>
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                Compressing...
+                                <span>{t('compressingBtn')}</span>
                               </>
                             ) : (
                               t('compressBtn')
@@ -439,8 +448,8 @@ function VideoCompressor() {
                           {compressedSize && (
                             <p className={`text-sm mt-3 font-medium ${compressedSize > videoFile!.size ? 'text-orange-600 dark:text-orange-400' : 'text-green-700 dark:text-green-300'}`}>
                               {compressedSize > videoFile!.size
-                                ? `${t('sizeIncreased')} ${Math.round((compressedSize / videoFile!.size - 1) * 100)}%`
-                                : `${t('sizeSaved')} ${Math.round((1 - compressedSize / videoFile!.size) * 100)}%`
+                                ? `${t('sizeIncreased')} ${formatPercent(Math.round((compressedSize / videoFile!.size - 1) * 100), locale)}`
+                                : `${t('sizeSaved')} ${formatPercent(Math.round((1 - compressedSize / videoFile!.size) * 100), locale)}`
                               }
                             </p>
                           )}

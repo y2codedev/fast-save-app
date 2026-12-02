@@ -1,4 +1,4 @@
-import { getSiteUrl } from '@/lib/seo';
+import { getCanonicalUrl, getSiteUrl } from '@/lib/seo';
 
 interface WebPageSchemaProps {
   title: string;
@@ -18,8 +18,7 @@ export default function WebPageSchema({
   breadcrumb,
 }: WebPageSchemaProps) {
   const siteUrl = getSiteUrl();
-  const localePrefix = locale === 'en' ? '' : `/${locale}`;
-  const pageUrl = `${siteUrl}${localePrefix}${path}`;
+  const pageUrl = getCanonicalUrl(locale, path);
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -30,7 +29,7 @@ export default function WebPageSchema({
     isPartOf: {
       '@type': 'WebSite',
       name: 'ConvertAllNow',
-      url: siteUrl,
+      url: getCanonicalUrl(locale),
     },
     author: {
       '@type': 'Organization',
@@ -59,7 +58,7 @@ export default function WebPageSchema({
         '@type': 'ListItem',
         position: index + 1,
         name: item.name,
-        ...(item.href ? { item: `${siteUrl}${localePrefix}${item.href}` } : {}),
+        ...(item.href ? { item: getCanonicalUrl(locale, item.href) } : {}),
       })),
     };
   }

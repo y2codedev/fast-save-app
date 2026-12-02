@@ -1,55 +1,54 @@
 import React from 'react';
 import { Metadata } from 'next';
-import { getCanonicalUrl, getAlternateLanguages, getOgLocale } from '@/lib/seo';
+import { getTranslations } from 'next-intl/server';
+import { buildLocalizedMetadata } from '@/lib/seo';
+import { formatDate } from '@/lib/formatters';
 import WebPageSchema from '@/components/seo/WebPageSchema';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import VisualBreadcrumb from '@/components/ui/VisualBreadcrumb';
+import CookieSettingsTrigger from '@/components/ui/CookieSettingsTrigger';
 import { Link } from '@/i18n/routing';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const title = 'Privacy Policy | ConvertAllNow';
-  const description =
-    'Learn how ConvertAllNow handles personal information, cookies, analytics, advertising and other website data.';
+  const t = await getTranslations({ locale, namespace: 'LegalPages.privacy' });
 
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      url: getCanonicalUrl(locale, '/privacy'),
-      siteName: 'ConvertAllNow',
-      locale: getOgLocale(locale),
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      site: '@convertallnow',
-      creator: '@convertallnow',
-    },
-    alternates: {
-      canonical: getCanonicalUrl(locale, '/privacy'),
-      languages: getAlternateLanguages('/privacy'),
-    },
-  };
+  return buildLocalizedMetadata({
+    locale,
+    path: '/privacy',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const [t, breadcrumbT] = await Promise.all([
+    getTranslations({ locale, namespace: 'LegalPages.privacy' }),
+    getTranslations({ locale, namespace: 'Breadcrumb' }),
+  ]);
 
+  const formattedDate = formatDate('2026-09-25', locale) || '2026-09-25';
   const breadcrumbItems = [
-    { name: 'Home', href: '/' },
-    { name: 'Privacy Policy', href: '/privacy' },
+    { name: breadcrumbT('home'), href: '/' },
+    { name: t('breadcrumbLabel'), href: '/privacy' },
   ];
+
+  const strongTag = { strong: (chunks: React.ReactNode) => <strong>{chunks}</strong> };
+  const codeTag = { code: (chunks: React.ReactNode) => <code dir="ltr">{chunks}</code> };
+  const emailTag = {
+    emailLink: (chunks: React.ReactNode) => (
+      <a href="mailto:support@y2code.com" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
+        {chunks}
+      </a>
+    ),
+  };
 
   return (
     <>
       <WebPageSchema
-        title="Privacy Policy | ConvertAllNow"
-        description="Learn how ConvertAllNow handles personal information, cookies, analytics, advertising and other website data."
+        title={t('metaTitle')}
+        description={t('metaDescription')}
         path="/privacy"
         locale={locale}
         dateModified="2026-09-25"
@@ -57,300 +56,267 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
       />
       <BreadcrumbSchema locale={locale} items={breadcrumbItems} />
 
-      <div className="w-full min-h-screen bg-slate-50 dark:bg-gray-950 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="w-full min-h-screen bg-slate-50 dark:bg-gray-950 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 text-start">
         <VisualBreadcrumb items={breadcrumbItems} className="mb-4 sm:mb-8" />
         <div className="max-w-4xl mx-auto space-y-10">
-
           {/* Header */}
           <header className="text-center space-y-3">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              Privacy Policy
+              {t('h1')}
             </h1>
             <p className="text-gray-500 dark:text-gray-400 text-sm sm:text-base">
-              Last updated: September 25, 2026 &bull; ConvertAllNow Data Governance &amp; Privacy Practices
+              {t('lastUpdatedLine', { date: formattedDate })}
             </p>
           </header>
 
           {/* Intro Card */}
           <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-10 border border-gray-200 dark:border-gray-800 space-y-4 text-gray-700 dark:text-gray-300 text-sm sm:text-base leading-relaxed shadow-xs">
-            <p>
-              At ConvertAllNow (&ldquo;the Website&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), we respect your personal privacy. This Privacy Policy details how we handle website visitor information, technical logging, browser cookies, analytics, and advertising when you visit our website.
-            </p>
-            <p>
-              We believe in data minimization: our tools are freely accessible without account registration, and we do not collect personal names, email addresses, or payment cards to use our standard converters.
-            </p>
+            <p>{t('intro1')}</p>
+            <p>{t('intro2')}</p>
           </div>
 
           {/* Main Privacy Policy Article */}
           <article className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-12 border border-gray-200 dark:border-gray-800 space-y-10 text-gray-700 dark:text-gray-300 text-sm sm:text-base leading-relaxed shadow-xs">
-
             {/* 1. Information We Collect */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                1. Information We Collect
+                {t('s1.title')}
               </h2>
-              <p>
-                When you browse ConvertAllNow, we automatically receive and record limited technical usage data. We do not require account registration, passwords, phone numbers, or credit card information to use our online conversion tools.
-              </p>
-              <p>
-                The information collected automatically includes standard web log variables, browser characteristics, referring pages, and aggregated usage metrics necessary to deliver the web application securely and reliably.
-              </p>
+              <p>{t('s1.p1')}</p>
+              <p>{t('s1.p2')}</p>
             </section>
 
             {/* 2. Information Users Provide Directly */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                2. Information You Provide Directly
+                {t('s2.title')}
               </h2>
-              <p>
-                The only personal information we collect directly is information you choose to submit when communicating with our team. For example:
-              </p>
+              <p>{t('s2.p1')}</p>
               <ul className="list-disc ps-6 space-y-1.5">
                 <li>
-                  <strong>Support Inquiries:</strong> When you email our support team at <a href="mailto:support@y2code.com" className="text-indigo-600 dark:text-indigo-400 underline font-medium">support@y2code.com</a>, we receive your email address, sender name, and the contents of your message.
+                  {t.rich('s2.li1', { ...strongTag, ...emailTag })}
                 </li>
                 <li>
-                  <strong>Feedback &amp; Bug Reports:</strong> Technical details you voluntarily provide regarding tool errors, browser versions, or feature requests.
+                  {t.rich('s2.li2', strongTag)}
                 </li>
               </ul>
-              <p>
-                We use this information solely to respond to your inquiry and resolve technical issues. We never sell or rent your contact details to third parties.
-              </p>
+              <p>{t('s2.p2')}</p>
             </section>
 
             {/* 3. Technical & Device Information */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                3. Technical and Device Information
+                {t('s3.title')}
               </h2>
-              <p>
-                To maintain site stability, mitigate DDoS attacks, and verify client WebAssembly and HTML5 support, our hosting servers and monitoring systems may log:
-              </p>
+              <p>{t('s3.p1')}</p>
               <ul className="list-disc ps-6 space-y-1.5">
-                <li>Internet Protocol (IP) address (used for approximate geographic region and security filtering)</li>
-                <li>Browser software and version (e.g. Chrome, Firefox, Safari, Edge)</li>
-                <li>Operating system and device category (desktop, mobile, tablet)</li>
-                <li>Language preferences and screen viewport dimensions</li>
-                <li>Date, timestamp, and referring URL of your visit</li>
+                <li>{t('s3.li1')}</li>
+                <li>{t('s3.li2')}</li>
+                <li>{t('s3.li3')}</li>
+                <li>{t('s3.li4')}</li>
+                <li>{t('s3.li5')}</li>
               </ul>
             </section>
 
             {/* 4. File Processing & Document Privacy */}
             <section className="space-y-3 p-5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30">
               <h2 className="text-xl sm:text-2xl font-bold text-indigo-950 dark:text-indigo-200">
-                4. File Processing &amp; Document Privacy
+                {t('s4.title')}
               </h2>
               <p className="text-indigo-950/90 dark:text-indigo-200/90">
-                We maintain a strict boundary between general website telemetry and your private files. ConvertAllNow file conversion utilities (PDF, image, audio, video, archive, and markdown tools) execute conversions <strong>client-side directly inside your web browser</strong>. Your documents, photos, and media are not uploaded to our web servers, stored in cloud databases, or indexed by our systems.
+                {t.rich('s4.p1', strongTag)}
               </p>
               <p className="text-sm font-medium">
-                For a complete, in-depth architectural report on in-browser WebAssembly memory handling, temporary lifecycle, and security boundaries, please visit our dedicated guide:{' '}
-                <Link href="/file-privacy-security" className="text-indigo-600 dark:text-indigo-400 underline font-bold">
-                  File Privacy &amp; Processing at ConvertAllNow &rarr;
-                </Link>
+                {t.rich('s4.p2', {
+                  guideLink: (chunks) => (
+                    <Link href="/file-privacy-security" className="text-indigo-600 dark:text-indigo-400 underline font-bold">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </section>
 
             {/* 5. Cookies and Similar Technologies */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                5. Cookies and Local Storage
+                {t('s5.title')}
               </h2>
-              <p>
-                ConvertAllNow uses cookies and local browser storage (such as <code>localStorage</code>) to support core site functionality and enhance your user experience:
-              </p>
+              <p>{t.rich('s5.p1', codeTag)}</p>
               <ul className="list-disc ps-6 space-y-1.5">
-                <li>
-                  <strong>Functional Local Storage:</strong> We store local preferences on your device, such as your theme selection (Dark Mode vs Light Mode) and recent tool UI state. These tokens remain entirely on your device and are not transmitted to third-party databases.
-                </li>
-                <li>
-                  <strong>Third-Party Cookies:</strong> When these services are enabled and you consent, providers including Google Analytics and Google AdSense may place cookies or use similar identifiers to measure engagement and deliver advertisements.
-                </li>
+                <li>{t.rich('s5.li1', { ...strongTag, ...codeTag })}</li>
+                <li>{t.rich('s5.li2', strongTag)}</li>
               </ul>
+              <div className="pt-1">
+                <CookieSettingsTrigger />
+              </div>
             </section>
 
             {/* 6. Analytics (Google Analytics) */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                6. Web Analytics
+                {t('s6.title')}
               </h2>
+              <p>{t.rich('s6.p1', codeTag)}</p>
               <p>
-                When enabled and you consent, we use Google Analytics (Property ID: <code>G-D77QJC0T0J</code>) to analyze visitor traffic patterns. Google Analytics may receive information such as pages viewed, navigation paths, device details, IP address, and approximate location.
-              </p>
-              <p>
-                You can prevent Google Analytics from collecting your visit data by installing the{' '}
-                <a
-                  href="https://tools.google.com/dlpage/gaoptout"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-indigo-600 dark:text-indigo-400 underline"
-                >
-                  Google Analytics Opt-out Browser Add-on
-                </a>.
+                {t.rich('s6.p2', {
+                  gaOptOut: (chunks) => (
+                    <a
+                      href="https://tools.google.com/dlpage/gaoptout"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-indigo-600 dark:text-indigo-400 underline"
+                    >
+                      {chunks}
+                    </a>
+                  ),
+                })}
               </p>
             </section>
 
             {/* 7. Advertising & Google AdSense */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                7. Advertising &amp; Google AdSense
+                {t('s7.title')}
               </h2>
+              <p>{t.rich('s7.p1', codeTag)}</p>
+              <p>{t('s7.p2')}</p>
               <p>
-                ConvertAllNow provides its tools for free. When advertising is enabled and you consent, the site may display advertisements via Google AdSense (Publisher ID: <code>ca-pub-1504999187644497</code>) to support hosting, bandwidth, and maintenance.
-              </p>
-              <p>
-                Depending on your consent and regional settings, third-party advertising vendors including Google may use cookies or similar identifiers to serve and measure advertisements. Personalized advertising may use information from visits to ConvertAllNow and other websites.
-              </p>
-              <p>
-                You can opt out of personalized advertising by visiting{' '}
-                <a
-                  href="https://myadcenter.google.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-indigo-600 dark:text-indigo-400 underline font-medium"
-                >
-                  Google My Ad Center
-                </a>{' '}
-                or learn how Google manages advertising data at{' '}
-                <a
-                  href="https://policies.google.com/technologies/partner-sites"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-indigo-600 dark:text-indigo-400 underline font-medium"
-                >
-                  Google Partner Sites Privacy Policy
-                </a>.
+                {t.rich('s7.p3', {
+                  adCenterLink: (chunks) => (
+                    <a
+                      href="https://myadcenter.google.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-indigo-600 dark:text-indigo-400 underline font-medium"
+                    >
+                      {chunks}
+                    </a>
+                  ),
+                  partnerSitesLink: (chunks) => (
+                    <a
+                      href="https://policies.google.com/technologies/partner-sites"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-indigo-600 dark:text-indigo-400 underline font-medium"
+                    >
+                      {chunks}
+                    </a>
+                  ),
+                })}
               </p>
             </section>
 
             {/* 8. Third-Party Services */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                8. Third-Party Services &amp; Links
+                {t('s8.title')}
               </h2>
-              <p>
-                ConvertAllNow may integrate with or link to third-party services:
-              </p>
+              <p>{t('s8.p1')}</p>
               <ul className="list-disc ps-6 space-y-1.5">
-                <li>
-                  <strong>External Links:</strong> Our website may contain links to external websites, documentation, or tools. We have no control over and assume no responsibility for the content, privacy policies, or practices of third-party platforms.
-                </li>
+                <li>{t.rich('s8.li1', strongTag)}</li>
               </ul>
             </section>
 
             {/* 9. Data Retention */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                9. Data Retention Policy
+                {t('s9.title')}
               </h2>
-              <p>
-                Different types of data are handled as follows:
-              </p>
+              <p>{t('s9.p1')}</p>
               <ul className="list-disc ps-6 space-y-1.5">
-                <li>
-                  <strong>User Files &amp; Documents:</strong> Zero retention. Files processed in local converter tools are not uploaded and therefore never retained on our servers.
-                </li>
-                <li>
-                  <strong>Server Access Logs:</strong> Hosting infrastructure may record the IP address, browser type and request time for diagnostics. Contact us with questions about log retention.
-                </li>
-                <li>
-                  <strong>Support Communications:</strong> Direct emails sent to our support desk are retained only for as long as necessary to answer your inquiry and manage related technical support.
-                </li>
+                <li>{t.rich('s9.li1', strongTag)}</li>
+                <li>{t.rich('s9.li2', strongTag)}</li>
+                <li>{t.rich('s9.li3', strongTag)}</li>
               </ul>
             </section>
 
             {/* 10. Data Security */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                10. Data Security Measures
+                {t('s10.title')}
               </h2>
-              <p>
-                We deploy industry-standard technical measures to safeguard information:
-              </p>
+              <p>{t('s10.p1')}</p>
               <ul className="list-disc ps-6 space-y-1.5">
-                <li>
-                  <strong>Transport Layer Security (HTTPS):</strong> All communications between your browser and ConvertAllNow are encrypted using modern TLS/HTTPS certificates to prevent tampering or eavesdropping in transit.
-                </li>
-                <li>
-                  <strong>Client-Side Isolation:</strong> By executing file transformations locally in browser WebAssembly and JavaScript environments, sensitive document data avoids internet transmission entirely.
-                </li>
+                <li>{t.rich('s10.li1', strongTag)}</li>
+                <li>{t.rich('s10.li2', strongTag)}</li>
               </ul>
-              <p>
-                Please note that no method of transmission over the Internet or electronic infrastructure is completely invulnerable; we continuously review and update our configurations to maintain strong protections.
-              </p>
+              <p>{t('s10.p2')}</p>
             </section>
 
             {/* 11. User Privacy Choices & Rights */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                11. User Privacy Choices and Rights
+                {t('s11.title')}
               </h2>
-              <p>
-                Depending on your geographic location (including residents of the European Economic Area, the United Kingdom under GDPR, and California under CCPA/CPRA), you may have specific statutory privacy rights:
-              </p>
+              <p>{t('s11.p1')}</p>
               <ul className="list-disc ps-6 space-y-1.5">
+                <li>{t.rich('s11.li1', strongTag)}</li>
+                <li>{t.rich('s11.li2', { ...strongTag, ...emailTag })}</li>
                 <li>
-                  <strong>Cookie Controls:</strong> You can configure your browser to reject cookies, delete stored cookies, or notify you when a cookie is placed.
-                </li>
-                <li>
-                  <strong>Right of Access &amp; Erasure:</strong> Because we do not operate user accounts, we do not hold user profile records. If you have previously communicated with us via email, you may request access to or deletion of that correspondence by emailing <a href="mailto:support@y2code.com" className="text-indigo-600 dark:text-indigo-400 underline">support@y2code.com</a>.
-                </li>
-                <li>
-                  <strong>Opt-Out of Targeted Advertising:</strong> You can manage or disable interest-based advertising via Google My Ad Center and industry opt-out portals such as the Digital Advertising Alliance (<a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 underline">optout.aboutads.info</a>).
+                  {t.rich('s11.li3', {
+                    ...strongTag,
+                    aboutAdsLink: (chunks) => (
+                      <a
+                        href="https://optout.aboutads.info"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-indigo-600 dark:text-indigo-400 underline"
+                      >
+                        {chunks}
+                      </a>
+                    ),
+                  })}
                 </li>
               </ul>
+              <div className="pt-1">
+                <CookieSettingsTrigger />
+              </div>
             </section>
 
             {/* 12. Children's Privacy */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                12. Children&rsquo;s Privacy
+                {t('s12.title')}
               </h2>
-              <p>
-                ConvertAllNow is a general-audience website and is not directed at or marketed to children under the age of 13 (or under 16 where applicable by regional law). We do not knowingly collect, request, or solicit personal information from children. If you believe that a minor has provided us with personal contact data, please notify us immediately at <a href="mailto:support@y2code.com" className="text-indigo-600 dark:text-indigo-400 underline">support@y2code.com</a>, and we will promptly delete the information.
-              </p>
+              <p>{t.rich('s12.p1', emailTag)}</p>
             </section>
 
             {/* 13. Changes to This Privacy Policy */}
             <section className="space-y-3">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                13. Changes to This Privacy Policy
+                {t('s13.title')}
               </h2>
-              <p>
-                We may revise this Privacy Policy periodically to reflect service updates, technological advances, or statutory requirements. When modifications occur, we will update the &ldquo;Last updated&rdquo; timestamp at the top of this page. We encourage you to review this page periodically to stay informed about our data handling practices.
-              </p>
+              <p>{t('s13.p1')}</p>
             </section>
 
             {/* 14. Contact Information */}
             <section className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                14. Contact Us
+                {t('s14.title')}
               </h2>
-              <p>
-                If you have questions, feedback, or concerns regarding this Privacy Policy or our privacy practices, please contact us:
-              </p>
+              <p>{t('s14.p1')}</p>
               <div className="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/60 text-sm space-y-1">
                 <div>
-                  <strong>Email:</strong>{' '}
+                  <strong>{t('s14.emailLabel')}:</strong>{' '}
                   <a href="mailto:support@y2code.com" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
                     support@y2code.com
                   </a>
                 </div>
                 <div>
-                  <strong>Online Inquiries:</strong>{' '}
+                  <strong>{t('s14.onlineLabel')}:</strong>{' '}
                   <Link href="/contact" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
-                    ConvertAllNow Contact &amp; Support Form
+                    {t('s14.contactLinkText')}
                   </Link>
                 </div>
                 <div>
-                  <strong>Terms of Use:</strong>{' '}
+                  <strong>{t('s14.termsLabel')}:</strong>{' '}
                   <Link href="/terms" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
-                    Terms of Use
+                    {t('s14.termsLinkText')}
                   </Link>
                 </div>
               </div>
             </section>
-
           </article>
         </div>
       </div>

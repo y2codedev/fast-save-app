@@ -1,22 +1,12 @@
-import { indexedLocales as locales, defaultLocale } from '@/i18n/routing';
+import type { Metadata } from 'next';
+import {
+  indexedLocales as locales,
+  defaultLocale,
+  getLocaleMetadata,
+} from '@/i18n/routing';
+import { NOINDEX_TOOLS } from '@/lib/constants';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://convertallnow.com';
-
-/**
- * OG locale mapping (ISO 639-1 → OpenGraph locale format)
- */
-const OG_LOCALE_MAP: Record<string, string> = {
-  en: 'en_US',
-  es: 'es_ES',
-  fr: 'fr_FR',
-  zh: 'zh_CN',
-  pt: 'pt_BR',
-  id: 'id_ID',
-  ru: 'ru_RU',
-  de: 'de_DE',
-  tr: 'tr_TR',
-  ar: 'ar_SA',
-};
 
 /**
  * Returns the correct canonical URL for a given locale and path.
@@ -57,7 +47,79 @@ export function getAlternateLanguages(path: string = ''): Record<string, string>
  * Converts locale code to OpenGraph locale format.
  */
 export function getOgLocale(locale: string): string {
-  return OG_LOCALE_MAP[locale] || 'en_US';
+  return getLocaleMetadata(locale).ogLocale;
+}
+
+export function getAlternateOgLocales(currentLocale: string): string[] {
+  return locales
+    .filter((l) => l !== currentLocale)
+    .map((l) => getOgLocale(l));
+}
+
+export interface LocalizedMetadataInput {
+  locale: string;
+  path: string;
+  title: string;
+  description: string;
+  keywords?: string[];
+  noindex?: boolean;
+}
+
+export function buildLocalizedMetadata({
+  locale,
+  path,
+  title,
+  description,
+  keywords,
+  noindex = false,
+}: LocalizedMetadataInput): Metadata {
+  const normalizedPath = !path || path === '/' ? '/' : path.startsWith('/') ? path : `/${path}`;
+  const canonicalUrl = getCanonicalUrl(locale, path);
+  const effectiveNoindex = noindex || NOINDEX_TOOLS.includes(normalizedPath);
+
+  return {
+    title,
+    description,
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
+    robots: effectiveNoindex
+      ? { index: false, follow: true }
+      : {
+          index: true,
+          follow: true,
+          nocache: false,
+          'max-image-preview': 'large',
+          'max-video-preview': -1,
+        },
+    alternates: {
+      canonical: canonicalUrl,
+      languages: getAlternateLanguages(path),
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: canonicalUrl,
+      siteName: 'ConvertAllNow',
+      locale: getOgLocale(locale),
+      alternateLocale: getAlternateOgLocales(locale),
+      images: [
+        {
+          url: '/images/home-og.png',
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/images/home-og.png'],
+      creator: '@convertallnow',
+      site: '@convertallnow',
+    },
+  };
 }
 
 /**
@@ -364,6 +426,12 @@ export const RELATED_TOOLS: Record<string, { name: string; path: string; desc: s
     { name: 'Protect PDF', path: '/protect-pdf', desc: 'Add password to PDF' },
     { name: 'PDF to HTML', path: '/pdf-to-html', desc: 'Convert PDF to HTML' },
     { name: 'Markdown to PDF', path: '/md-converter', desc: 'Markdown to PDF' },
+  ],
+  'data-formatter': [
+    { name: 'Markdown to PDF', path: '/md-converter', desc: 'Convert Markdown to PDF or DOCX' },
+    { name: 'Word to HTML', path: '/word-to-html', desc: 'Convert Word to HTML' },
+    { name: 'PDF to HTML', path: '/pdf-to-html', desc: 'Convert PDF to HTML' },
+    { name: 'Create ZIP', path: '/create-zip', desc: 'Create ZIP archives' },
   ],
   'image-compressor': [
     { name: 'Pro Image Editor', path: '/image-editor', desc: 'Resize, crop, edit images' },

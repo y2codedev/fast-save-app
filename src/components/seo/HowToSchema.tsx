@@ -11,6 +11,7 @@ interface HowToSchemaProps {
   totalTime?: string; // ISO 8601 duration e.g. "PT2M"
   estimatedCost?: string;
   tool?: string;
+  inLanguage?: string;
 }
 
 export default function HowToSchema({
@@ -20,12 +21,14 @@ export default function HowToSchema({
   totalTime,
   estimatedCost = '0',
   tool = 'Web Browser',
+  inLanguage,
 }: HowToSchemaProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
     name,
     description,
+    ...(inLanguage ? { inLanguage } : {}),
     totalTime,
     estimatedCost: {
       '@type': 'MonetaryAmount',

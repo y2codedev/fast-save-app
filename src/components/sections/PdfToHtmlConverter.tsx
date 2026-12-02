@@ -4,10 +4,19 @@ import { useRef, useState } from "react";
 import { FiUpload, FiCode, FiDownload, FiCheck, FiFileText, FiCopy, FiEye } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
-import { useGetT } from "@/hooks/useGetT";
+import { useLocale, useTranslations } from "next-intl";
+import { formatFileSize, formatNumber } from "@/lib/formatters";
 
 export default function PdfToHtmlConverter() {
-  const getT = useGetT();
+  const t = useTranslations('PdfToHtml');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [htmlBlobURL, setHtmlBlobURL] = useState<string | null>(null);
   const [htmlCode, setHtmlCode] = useState<string>("");
@@ -21,7 +30,7 @@ export default function PdfToHtmlConverter() {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.textContent = "Error: Please upload a valid PDF document.";
+        messageRef.current.textContent = t('errors.invalidPdf');
       }
       return;
     }
@@ -29,7 +38,7 @@ export default function PdfToHtmlConverter() {
     if (file.size > 35 * 1024 * 1024) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.textContent = "Error: File is too large. Max size is 35MB.";
+        messageRef.current.textContent = t('errors.tooLarge35');
       }
       return;
     }
@@ -47,7 +56,7 @@ export default function PdfToHtmlConverter() {
     if (acceptedFiles.length > 0) {
       handleFileChange(acceptedFiles[0]);
     } else if (rejectedFiles.length > 0 && rejectedFiles[0]?.file) {
-      setSelectionError("Choose one non-empty PDF up to 35 MiB.");
+      setSelectionError(t('errors.choosePdf35'));
     }
   };
 
@@ -65,7 +74,7 @@ export default function PdfToHtmlConverter() {
 
     if (messageRef.current) {
       messageRef.current.style.color = '#4f46e5';
-      messageRef.current.textContent = "Initializing client-side PDF vector & text parser...";
+      messageRef.current.textContent = t('status.initializing');
     }
 
     try {
@@ -79,7 +88,10 @@ export default function PdfToHtmlConverter() {
 
       for (let i = 1; i <= pdf.numPages; i++) {
         if (messageRef.current) {
-          messageRef.current.textContent = `Extracting structure from page ${i} of ${pdf.numPages}...`;
+          messageRef.current.textContent = t('status.extractingPage', {
+            current: formatNumber(i, locale),
+            total: formatNumber(pdf.numPages, locale),
+          });
         }
         const page = await pdf.getPage(i);
         const textContent = await page.getTextContent();
@@ -122,11 +134,11 @@ export default function PdfToHtmlConverter() {
         }
 
         if (!pageContent.trim()) {
-          pageContent = '\n    <p class="empty-page">[Page contained no recognizable text or OCR layer]</p>';
+          pageContent = `\n    <p class="empty-page">${t('emptyPageNote')}</p>`;
         }
 
         pagesHtml.push(`  <section class="pdf-page" id="page-${i}">
-    <div class="page-badge">Page ${i}</div>${pageContent}
+    <div class="page-badge">${t('pageBadge', { page: formatNumber(i, locale) })}</div>${pageContent}
   </section>`);
       }
 
@@ -217,7 +229,9 @@ ${pagesHtml.join('\n')}
       console.error("PDF to HTML error:", error);
       if (messageRef.current) {
         messageRef.current.style.color = "#ef4444";
-        messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
+        messageRef.current.textContent = t('errors.generic', {
+          error: error instanceof Error ? error.message : t('errors.conversionFailed'),
+        });
       }
     } finally {
       setIsLoading(false);
@@ -250,17 +264,19 @@ ${pagesHtml.join('\n')}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="inline-flex items-center whitespace-nowrap gap-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-            <FiCode className="h-4 w-4 text-indigo-600" />
+          <div className="inline-flex items-center gap-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+            <FiCode className="h-4 w-4 text-indigo-600" aria-hidden="true" />
             <span className="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300">
-              In-Browser PDF Layout Engine
+              {t('badge')}
             </span>
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-gray-900 via-indigo-900 to-violet-600 dark:from-white dark:via-indigo-200 dark:to-violet-400 bg-clip-text text-transparent mb-3 tracking-tight">
-            PDF to <span className="text-indigo-600 dark:text-indigo-400">HTML Converter</span>
+            {t.rich('titleRich', {
+              highlight: (chunks) => <span className="text-indigo-600 dark:text-indigo-400">{chunks}</span>,
+            })}
           </h1>
           <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
-            Convert PDF documents into structured HTML webpages with distinct page formatting directly in your browser without uploading files.
+            {t('subtitle')}
           </p>
         </motion.div>
 
@@ -274,9 +290,9 @@ ${pagesHtml.join('\n')}
           <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-3 sm:p-4 shadow-sm border border-white/20 dark:border-gray-700/50">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-8">
               {[
-                { step: 'upload', label: 'Upload PDF', icon: FiUpload },
-                { step: 'convert', label: 'Extract HTML', icon: FiCode },
-                { step: 'complete', label: 'Preview & Download', icon: FiDownload },
+                { step: 'upload', label: t('step1'), icon: FiUpload },
+                { step: 'convert', label: t('step2'), icon: FiCode },
+                { step: 'complete', label: t('step3'), icon: FiDownload },
               ].map(({ step, label, icon: Icon }, index) => (
                 <div key={step} className="flex items-center gap-3 sm:gap-4">
                   <div className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 transition-all duration-300 ${
@@ -332,32 +348,32 @@ ${pagesHtml.join('\n')}
                     className="space-y-6"
                   >
                     <div className="mb-6">
-                      <label className="block sm:text-sm text-xs font-medium text-gray-700 dark:text-gray-300 mb-3">
-                        {getT("Upload PDF Document (.pdf)")}
+                      <label className="block sm:text-sm text-xs font-medium text-gray-700 dark:text-gray-300 mb-3 text-start">
+                        {t('uploadLabel')}
                       </label>
                       <div
                         {...getRootProps()}
                         className={`border-2 border-dashed rounded-xl p-6 sm:p-10 text-center transition-colors duration-200 cursor-pointer
                           ${isDragActive ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/10" : "border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50"}`}
                       >
-                        <input {...getInputProps()} />
-                        {selectionError && <p role="alert">{selectionError}</p>}
+                        <input {...getInputProps({ 'aria-label': t('uploadLabel') })} />
+                        {selectionError && <p role="alert" className="text-sm text-red-600 mb-2">{selectionError}</p>}
                         <div className="flex flex-col items-center justify-center space-y-3">
-                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg inline-flex items-center whitespace-nowrap justify-center">
-                            <FiUpload className="text-xl sm:text-2xl text-white" />
+                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg inline-flex items-center justify-center">
+                            <FiUpload className="text-xl sm:text-2xl text-white" aria-hidden="true" />
                           </div>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
-                            <span className="font-medium text-gray-700 dark:text-gray-300">{getT("Drag & drop your PDF file or")}</span>{' '}
-                            <span className="text-indigo-600 dark:text-indigo-400 underline">{getT("browse")}</span>
+                            <span className="font-medium text-gray-700 dark:text-gray-300">{t('dragDrop')}</span>{' '}
+                            <span className="text-indigo-600 dark:text-indigo-400 underline">{t('browse')}</span>
                           </p>
                           <p className="text-xs text-gray-400 dark:text-gray-500">
-                            {getT("Supported format: PDF (Max 35MB)")}
+                            {t('supportedMax')}
                           </p>
                         </div>
                       </div>
                     </div>
                     <div className="text-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 py-2.5 px-4 rounded-xl border border-indigo-100 dark:border-indigo-800/50">
-                      {getT("⚡ 100% Client-Side & Private • No documents leave your computer")}
+                      {t('privacyNotice')}
                     </div>
                   </motion.div>
                 )}
@@ -372,14 +388,14 @@ ${pagesHtml.join('\n')}
                   >
                     <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 w-full">
                       <div className="flex items-start sm:items-center gap-3">
-                        <FiFileText className="h-5 w-5 flex-shrink-0 text-green-600 mt-0.5 sm:mt-0" />
-                        <div className="min-w-0 flex-1">
+                        <FiFileText className="h-5 w-5 flex-shrink-0 text-green-600 mt-0.5 sm:mt-0" aria-hidden="true" />
+                        <div className="min-w-0 flex-1 text-start">
                           <p className="font-medium text-green-800 dark:text-green-200">
-                            {getT("PDF Document Ready")}
+                            {t('readyTitle')}
                           </p>
                           <div className="text-sm text-green-700 dark:text-green-300 mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1 min-w-0">
-                            <span className="truncate block" title={pdfFile.name}>{pdfFile.name}</span>
-                            <span className="flex-shrink-0 whitespace-nowrap opacity-80">({(pdfFile.size / (1024 * 1024)).toFixed(2)} MB)</span>
+                            <span dir="ltr" className="truncate block" title={pdfFile.name}>{pdfFile.name}</span>
+                            <span dir="ltr" className="flex-shrink-0 whitespace-nowrap opacity-80">({formatFileSize(pdfFile.size, locale, 2, units)})</span>
                           </div>
                         </div>
                       </div>
@@ -389,30 +405,32 @@ ${pagesHtml.join('\n')}
 
                     <div className="flex flex-col sm:flex-row gap-3">
                       <button
+                        type="button"
                         onClick={convertToHtml}
                         disabled={isLoading}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 border border-transparent cursor-pointer text-sm font-bold rounded-xl text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 disabled:cursor-not-allowed py-3 px-6 transition-all duration-300 shadow-md"
+                        className="flex-1 inline-flex items-center justify-center gap-2 border border-transparent cursor-pointer text-sm font-bold rounded-xl text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 disabled:cursor-not-allowed py-3 px-6 transition-all duration-300 shadow-md"
                       >
                         {isLoading ? (
                           <>
                             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                            {getT("Converting to HTML...")}
+                            <span>{t('convertingBtn')}</span>
                           </>
                         ) : (
                           <>
-                            <FiCode className="w-4 h-4" />
-                            {getT("Convert to HTML Now")}
+                            <FiCode className="w-4 h-4" aria-hidden="true" />
+                            <span>{t('convertNowBtn')}</span>
                           </>
                         )}
                       </button>
 
                       <button
+                        type="button"
                         onClick={resetConverter}
                         disabled={isLoading}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-bold py-3 px-4 rounded-xl text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-bold py-3 px-4 rounded-xl text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <FiUpload className="w-4 h-4" />
-                        {getT("Different File")}
+                        <FiUpload className="w-4 h-4" aria-hidden="true" />
+                        <span>{t('differentFileBtn')}</span>
                       </button>
                     </div>
                   </motion.div>
@@ -426,15 +444,15 @@ ${pagesHtml.join('\n')}
                     exit={{ opacity: 0, y: -20 }}
                     className="space-y-6"
                   >
-                    <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                    <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 text-start">
                       <div className="flex items-center gap-3">
-                        <FiCheck className="h-5 w-5 text-green-600" />
+                        <FiCheck className="h-5 w-5 text-green-600 shrink-0" aria-hidden="true" />
                         <div>
                           <p className="font-medium text-green-800 dark:text-green-200">
-                            {getT("HTML Webpage Ready!")}
+                            {t('resultTitle')}
                           </p>
                           <p className="text-sm text-green-700 dark:text-green-300 mt-1">
-                            {getT("Your PDF has been transformed into structured HTML with custom page styling.")}
+                            {t('resultDesc')}
                           </p>
                         </div>
                       </div>
@@ -444,26 +462,28 @@ ${pagesHtml.join('\n')}
                       <a
                         href={htmlBlobURL}
                         download={`${pdfFile?.name.replace(/\.[^/.]+$/, "") || 'document'}.html`}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl transition-all duration-300 shadow-lg hover:-translate-y-0.5 text-center"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl transition-all duration-300 shadow-lg hover:-translate-y-0.5 text-center"
                       >
-                        <FiDownload className="h-5 w-5" />
-                        {getT("Download .html File")}
+                        <FiDownload className="h-5 w-5" aria-hidden="true" />
+                        <span>{t('downloadHtmlBtn')}</span>
                       </a>
                       <button
+                        type="button"
                         onClick={copyToClipboard}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 font-bold py-3.5 px-6 rounded-xl transition-all duration-300 cursor-pointer text-center"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 font-bold py-3.5 px-6 rounded-xl transition-all duration-300 cursor-pointer text-center"
                       >
-                        <FiCopy className="h-5 w-5" />
-                        {copied ? getT("Copied to Clipboard!") : getT("Copy HTML Code")}
+                        <FiCopy className="h-5 w-5" aria-hidden="true" />
+                        <span>{copied ? t('copiedBtn') : t('copyHtmlBtn')}</span>
                       </button>
                     </div>
 
                     <button
+                      type="button"
                       onClick={resetConverter}
-                      className="w-full inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-3 px-6 rounded-xl transition-all duration-300 cursor-pointer"
-                      >
-                        {getT("Convert Another File")}
-                      </button>
+                      className="w-full inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-3 px-6 rounded-xl transition-all duration-300 cursor-pointer"
+                    >
+                      {t('convertAnotherBtn')}
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -483,6 +503,7 @@ ${pagesHtml.join('\n')}
                   <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
                     <div className="flex gap-2">
                       <button
+                        type="button"
                         onClick={() => setActiveTab('preview')}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                           activeTab === 'preview'
@@ -490,9 +511,10 @@ ${pagesHtml.join('\n')}
                             : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200'
                         }`}
                       >
-                        <FiEye className="w-4 h-4" /> {getT("Live Web Preview")}
+                        <FiEye className="w-4 h-4" aria-hidden="true" /> {t('livePreviewTab')}
                       </button>
                       <button
+                        type="button"
                         onClick={() => setActiveTab('code')}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                           activeTab === 'code'
@@ -500,22 +522,22 @@ ${pagesHtml.join('\n')}
                             : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200'
                         }`}
                       >
-                        <FiCode className="w-4 h-4" /> {getT("Raw HTML Source")}
+                        <FiCode className="w-4 h-4" aria-hidden="true" /> {t('rawSourceTab')}
                       </button>
                     </div>
-                    <span className="text-xs font-mono text-gray-400">{(htmlCode.length / 1024).toFixed(1)} KB</span>
+                    <span dir="ltr" className="text-xs font-mono text-gray-400">{formatFileSize(htmlCode.length, locale, 1, units)}</span>
                   </div>
 
                   <div className="flex-1 w-full rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
                     {activeTab === 'preview' ? (
                       <iframe
                         srcDoc={htmlCode}
-                        title="Converted HTML Preview"
+                        title={t('iframeTitle')}
                         className="w-full h-[380px] bg-gray-200 border-0"
                         sandbox="allow-same-origin"
                       />
                     ) : (
-                      <div className="p-4 h-[380px] overflow-y-auto font-mono text-xs text-indigo-300 bg-gray-950 rounded-xl leading-relaxed select-all">
+                      <div dir="ltr" className="p-4 h-[380px] overflow-y-auto font-mono text-xs text-indigo-300 bg-gray-950 rounded-xl leading-relaxed select-all text-left">
                         <pre className="whitespace-pre-wrap break-all">{htmlCode}</pre>
                       </div>
                     )}
@@ -523,13 +545,13 @@ ${pagesHtml.join('\n')}
                 </div>
               ) : (
                 <div className="flex flex-col justify-center items-center h-full space-y-6 text-center py-12">
-                  <div className="w-20 h-20 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 inline-flex items-center whitespace-nowrap justify-center">
-                    <FiCode className="w-10 h-10 text-indigo-600 dark:text-indigo-400" />
+                  <div className="w-20 h-20 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 inline-flex items-center justify-center">
+                    <FiCode className="w-10 h-10 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">{getT("Live Document Previewer")}</h3>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('previewerEmptyTitle')}</h3>
                     <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm mt-2">
-                      {getT("After conversion, preview your multi-page PDF layout as a styled web document or copy the complete HTML5 markup directly to your clipboard.")}
+                      {t('previewerEmptyDesc')}
                     </p>
                   </div>
                 </div>

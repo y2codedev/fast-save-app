@@ -4,11 +4,20 @@ import React, { useState, useRef } from 'react';
 import { FiLock, FiUpload, FiDownload, FiCheck, FiFileText, FiEye, FiEyeOff } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { encryptPDF } from '@pdfsmaller/pdf-encrypt';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import PrivacyBadge from '@/components/ui/PrivacyBadge';
+import { formatFileSize } from '@/lib/formatters';
 
 export default function ProtectPdf() {
   const t = useTranslations('ProtectPdf');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -27,7 +36,7 @@ export default function ProtectPdf() {
 
   const processFile = (selectedFile: File) => {
     if (selectedFile.type !== 'application/pdf') {
-      setError('Please upload a valid PDF file.');
+      setError(t('errors.invalidType'));
       return;
     }
     setFile(selectedFile);
@@ -57,7 +66,7 @@ export default function ProtectPdf() {
   const handleProtect = async () => {
     if (!file) return;
     if (!password) {
-      setError('Please enter a password to protect the PDF.');
+      setError(t('errors.emptyPassword'));
       return;
     }
     
@@ -76,7 +85,7 @@ export default function ProtectPdf() {
       setProtectedUrl(url);
     } catch (err: any) {
       console.error('Failed to protect PDF:', err);
-      setError('Failed to protect PDF. The file might be corrupted or already encrypted.');
+      setError(t('errors.protectFailed'));
     } finally {
       setIsProcessing(false);
     }
@@ -153,11 +162,11 @@ export default function ProtectPdf() {
               <div className="flex flex-col h-full flex-1 inline-flex items-center justify-center text-center">
                 <div className="bg-white dark:bg-gray-700 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-600 w-full max-w-sm mb-6">
                   <FiFileText className="h-12 w-12 text-indigo-500 mx-auto mb-4" />
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 truncate" title={file.name}>
+                  <h3 dir="ltr" className="text-xl font-bold text-gray-900 dark:text-white mb-2 truncate" title={file.name}>
                     {file.name}
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                  <p dir="ltr" className="text-sm text-gray-500 dark:text-gray-400">
+                    {formatFileSize(file.size, locale, 2, units)}
                   </p>
                 </div>
                 <button 
@@ -206,7 +215,8 @@ export default function ProtectPdf() {
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute end-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                      title={showPassword ? "Hide password" : "Show password"}
+                      aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                      title={showPassword ? t('hidePassword') : t('showPassword')}
                     >
                       {showPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
                     </button>
@@ -246,12 +256,12 @@ export default function ProtectPdf() {
                </div>
             ) : (
               <div className="flex flex-col h-full flex-1">
-                <div className=" inline-flex items-center whitespace-nowrap justify-center gap-3 mb-6 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 py-3 px-4 rounded-xl border border-green-200 dark:border-green-800">
-                  <FiCheck className="w-5 h-5" />
+                <div className="flex items-center justify-center gap-3 mb-6 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 py-3 px-4 rounded-xl border border-green-200 dark:border-green-800">
+                  <FiCheck className="w-5 h-5 shrink-0" />
                   <span className="font-medium">{t('successMsg')}</span>
                 </div>
                 
-                <div className="flex-1 inline-flex items-center whitespace-nowrap justify-center text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 mb-6">
+                <div className="flex-1 flex items-center justify-center text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 mb-6">
                    <p className="text-gray-500 dark:text-gray-400">
                       {t('successDesc')}
                    </p>

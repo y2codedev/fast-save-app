@@ -59,12 +59,12 @@ export default function ImageCompressor() {
         setError(null)
 
         if (!file.type.match('image.*')) {
-            setError('Please select an image file (JPG, PNG, WEBP)')
+            setError(t('errors.invalidType'))
             return
         }
 
         if (file.size > 100 * 1024 * 1024) {
-            setError('File size exceeds 100MB limit')
+            setError(t('errors.tooLarge'))
             return
         }
 
@@ -87,7 +87,7 @@ export default function ImageCompressor() {
         }
         img.onerror = () => {
             URL.revokeObjectURL(objectUrl);
-            setError('Failed to load image. Please try another file.')
+            setError(t('errors.loadFailed'))
             setLoading(false)
         }
         img.src = objectUrl;
@@ -147,7 +147,7 @@ export default function ImageCompressor() {
             setCompressionRatio(ratio)
         } catch (error) {
             console.error('Compression failed:', error)
-            setError('Image compression failed. Please try another image.')
+            setError(t('errors.compressFailed'))
         } finally {
             setLoading(false)
         }
@@ -285,23 +285,23 @@ export default function ImageCompressor() {
                                         <div className="relative h-48 w-full bg-gray-100 dark:bg-gray-800 inline-flex items-center whitespace-nowrap justify-center overflow-hidden">
                                             <img 
                                                 src={original.src} 
-                                                alt="Original Preview" 
+                                                alt={t('originalPreviewAlt')} 
                                                 className="object-contain h-full w-full"
                                             />
                                         </div>
                                         
                                         {/* File Info & Dimensions */}
                                         <div className="p-4 bg-gray-800 text-white flex flex-col items-center">
-                                            <p className="text-sm font-semibold truncate w-full text-center mb-3">
+                                            <p dir="ltr" className="text-sm font-semibold truncate w-full text-center mb-3">
                                                 {original.file?.name || "image.jpg"}
                                             </p>
                                             <div className="flex items-center gap-3 text-sm font-medium">
-                                                <span className="bg-gray-700 px-3 py-1 rounded-md text-gray-300">
-                                                    {original.width} x {original.height}
+                                                <span dir="ltr" className="bg-gray-700 px-3 py-1 rounded-md text-gray-300">
+                                                    {original.width} × {original.height}
                                                 </span>
-                                                <span className="text-gray-400">→</span>
-                                                <span className="bg-indigo-500 px-3 py-1 rounded-md text-white shadow-sm">
-                                                    {targetWidth || original.width} x {targetHeight || original.height}
+                                                <span className="text-gray-400 rtl:rotate-180" aria-hidden="true">→</span>
+                                                <span dir="ltr" className="bg-indigo-500 px-3 py-1 rounded-md text-white shadow-sm">
+                                                    {targetWidth || original.width} × {targetHeight || original.height}
                                                 </span>
                                             </div>
                                         </div>
@@ -404,7 +404,7 @@ export default function ImageCompressor() {
                                             <ImagePreview
                                                 imageSrc={compressed?.src}
                                                 size={compressed?.size}
-                                                label="Compressed Image"
+                                                label={t('compressedPreviewLabel')}
                                             />
                                         </div>
                                         
@@ -436,10 +436,10 @@ export default function ImageCompressor() {
                                             <FiImage className="h-20 w-20" />
                                         </div>
                                         <p className="text-gray-500 dark:text-gray-400 text-lg font-medium">
-                                            {original ? t('compressingTitle') : t('uploadToStart')}
+                                            {original ? t('readyToCompress') : t('uploadToStart')}
                                         </p>
                                         <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
-                                            {original ? t('willAppearHere') : t('willAppearHere')}
+                                            {t('willAppearHere')}
                                         </p>
                                     </motion.div>
                                 )}
@@ -488,7 +488,7 @@ export default function ImageCompressor() {
                                         <ImagePreview
                                             imageSrc={original.src}
                                             size={original.size}
-                                            label="Original"
+                                            label={t('original')}
                                         />
                                     </div>
                                 </div>
@@ -498,7 +498,7 @@ export default function ImageCompressor() {
                                         <ImagePreview
                                             imageSrc={compressed.src}
                                             size={compressed.size}
-                                            label="Compressed"
+                                            label={t('compressed')}
                                         />
                                     </div>
                                 </div>

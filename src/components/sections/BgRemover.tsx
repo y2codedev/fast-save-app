@@ -29,12 +29,12 @@ export default function BgRemover() {
     setResultImage(null)
 
     if (file.size > 5 * 1024 * 1024) {
-      setError('File is too large. Max size is 5MB.')
+      setError(t('errors.tooLarge'))
       return
     }
 
     if (!file.type.match('image.*')) {
-      setError('Please upload an image file (JPEG, PNG, WEBP)')
+      setError(t('errors.invalidType'))
       return
     }
 
@@ -61,7 +61,7 @@ export default function BgRemover() {
       setResultImage(url)
     } catch (err: any) {
       console.error('Error removing background:', err)
-      setError('Failed to remove background. Please try another image.')
+      setError(t('errors.removeFailed'))
     } finally {
       setIsProcessing(false)
     }
@@ -159,7 +159,7 @@ export default function BgRemover() {
                     <div className="relative bg-gray-100 dark:bg-gray-700 w-full aspect-[4/3] rounded-xl overflow-hidden border-2 border-green-500">
                       <Image
                         src={image}
-                        alt="Uploaded preview"
+                        alt={t('uploadedAlt')}
                         fill
                         className="object-contain"
                         sizes="(max-width: 768px) 100vw, 50vw"
@@ -239,14 +239,14 @@ export default function BgRemover() {
                         <div className="relative w-full h-full rounded-xl overflow-hidden bg-gray-100/50 dark:bg-gray-800/50 border-2 border-indigo-500/30">
                           <Image
                             src={image}
-                            alt="Processing"
+                            alt={t('processingAlt')}
                             fill
                             className="object-contain opacity-40 blur-[2px]"
                             sizes="(max-width: 768px) 100vw, 50vw"
                           />
                           {/* Scanning laser line */}
                           <motion.div
-                            className="absolute left-0 right-0 h-1 bg-indigo-500 shadow-[0_0_20px_rgba(99,102,241,1)] z-10"
+                            className="absolute inset-x-0 h-1 bg-indigo-500 shadow-[0_0_20px_rgba(99,102,241,1)] z-10"
                             animate={{
                               top: ['0%', '100%', '0%'],
                             }}
@@ -258,7 +258,7 @@ export default function BgRemover() {
                           />
                           {/* Scanning overlay gradient effect */}
                           <motion.div
-                            className="absolute left-0 right-0 top-0 bg-gradient-to-b from-indigo-500/0 to-indigo-500/20 z-0"
+                            className="absolute inset-x-0 top-0 bg-gradient-to-b from-indigo-500/0 to-indigo-500/20 z-0"
                             animate={{
                               bottom: ['100%', '0%', '100%'],
                             }}
@@ -300,7 +300,7 @@ export default function BgRemover() {
                       <div className="relative h-64 rounded-xl overflow-hidden bg-[linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px] dark:bg-gray-700">
                         <Image
                           src={resultImage}
-                          alt="Background removed"
+                          alt={t('removedAlt')}
                           fill
                           className="object-contain"
                           sizes="(max-width: 768px) 100vw, 50vw"
@@ -351,7 +351,7 @@ export default function BgRemover() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
-                  className="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4"
+                  className="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 text-start"
                 >
                   <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">
                     {t('proTips')}

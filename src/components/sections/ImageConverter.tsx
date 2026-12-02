@@ -17,13 +17,11 @@ export default function ImageConverter() {
             id: 'dropzone',
             label: t('tabUpload'),
             icon: FiUpload,
-            description: 'Upload and manage your images'
         },
         {
             id: 'svg',
             label: t('tabSvg'),
             icon: FiCode,
-            description: 'Convert images to SVG format'
         }
     ];
 

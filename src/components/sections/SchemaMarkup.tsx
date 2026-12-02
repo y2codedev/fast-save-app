@@ -1,5 +1,6 @@
 import { ReactElement } from 'react';
-import { getSiteUrl } from '@/lib/seo';
+import { getSiteUrl, getCanonicalUrl } from '@/lib/seo';
+import { getLocaleMetadata } from '@/i18n/routing';
 
 interface WebApplicationSchema {
     "@context": "https://schema.org";
@@ -8,6 +9,7 @@ interface WebApplicationSchema {
     description: string;
     applicationCategory: "Multimedia" | "UtilitiesApplication" | "BrowserApplication";
     operatingSystem: "Web";
+    inLanguage?: string;
     url?: string;
     offers?: {
       "@type": "Offer";
@@ -52,7 +54,6 @@ export function createToolSchema({
   screenshot?: string;
 }): WebApplicationSchema {
   const siteUrl = getSiteUrl();
-  const localePrefix = locale === 'en' ? '' : `/${locale}`;
 
   return {
     "@context": "https://schema.org",
@@ -61,13 +62,13 @@ export function createToolSchema({
     description,
     applicationCategory: "Multimedia",
     operatingSystem: "Web",
-    url: `${siteUrl}${localePrefix}${path}`,
+    inLanguage: getLocaleMetadata(locale).intlTag,
+    url: getCanonicalUrl(locale, path),
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
     },
-    browserRequirements: "Requires a modern web browser with JavaScript enabled",
     ...(featureList ? { featureList } : {}),
     ...(screenshot ? { screenshot: `${siteUrl}${screenshot}` } : {}),
   };

@@ -1,7 +1,18 @@
-import { getSiteUrl } from '@/lib/seo';
+import { getTranslations } from 'next-intl/server';
+import { locales, LOCALE_CONFIG, defaultLocale } from '@/i18n/routing';
+import { getCanonicalUrl, getSiteUrl } from '@/lib/seo';
 
-export default function OrganizationSchema() {
+interface OrganizationSchemaProps {
+  locale?: string;
+}
+
+export default async function OrganizationSchema({
+  locale = defaultLocale,
+}: OrganizationSchemaProps) {
+  const t = await getTranslations({ locale, namespace: 'Layout' });
   const siteUrl = getSiteUrl();
+  const localizedHomeUrl = getCanonicalUrl(locale);
+  const localizedContactUrl = getCanonicalUrl(locale, '/contact');
 
   const organizationSchema = {
     '@context': 'https://schema.org',
@@ -9,31 +20,28 @@ export default function OrganizationSchema() {
     name: 'ConvertAllNow',
     url: siteUrl,
     logo: `${siteUrl}/images/logo.png`,
-    description:
-      'Free browser-based tools for converting, editing, compressing, and managing images, videos, audio, and PDF files.',
+    description: t('orgDescription'),
     sameAs: [],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      url: `${siteUrl}/contact`,
-      availableLanguage: [
-        'English', 'Spanish', 'French', 'German', 'Portuguese',
-        'Russian', 'Turkish', 'Arabic', 'Chinese', 'Indonesian',
-      ],
+      url: localizedContactUrl,
+      availableLanguage: locales.map((l) => LOCALE_CONFIG[l].englishName),
     },
     foundingDate: '2026',
-    knowsAbout: [
-      'PDF conversion', 'Image compression', 'Video editing',
-      'Audio extraction', 'Background removal', 'File format conversion',
-    ],
+    knowsAbout: t('orgKnowsAbout')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
   };
 
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'ConvertAllNow',
-    url: siteUrl,
-    description: 'Free browser-based file converter and media tools — no signup required.',
+    url: localizedHomeUrl,
+    inLanguage: locale,
+    description: t('websiteDescription'),
     publisher: {
       '@type': 'Organization',
       name: 'ConvertAllNow',

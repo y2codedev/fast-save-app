@@ -1,11 +1,13 @@
 'use client';
 
 import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatFileSize } from '@/lib/formatters';
 
 interface ImagePreviewProps {
   imageSrc: string;
   label: string;
-  size?: number; 
+  size?: number;
   className?: string;
 }
 
@@ -13,33 +15,30 @@ const ImagePreview: React.FC<ImagePreviewProps> = ({
   imageSrc,
   label,
   size,
-  className = ""
+  className = '',
 }) => {
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) {
-      return `${bytes} B`;
-    } else if (bytes < 1024 * 1024) {
-      const kb = bytes / 1024;
-      return `${kb.toFixed(kb < 100 ? 1 : 0)} KB`;
-    } else {
-      const mb = bytes / (1024 * 1024);
-      return `${mb.toFixed(1)} MB`;
-    }
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
   };
 
   return (
-    <div className={` bg-gray-50 dark:bg-gray-800 rounded-lg   p-4 ${className}`}>
-      <div className="flex justify-between items-center mb-3">
+    <div className={`bg-gray-50 dark:bg-gray-800 rounded-lg p-4 ${className}`}>
+      <div className="flex justify-between items-center mb-3 gap-2">
         <h2 className="font-medium text-sm sm:text-lg text-gray-700 dark:text-gray-300">
           {label}
         </h2>
         {size !== undefined && (
-          <span className="text-xs text-gray-500 dark:text-gray-400">
-            {formatFileSize(size)}
+          <span dir="ltr" className="text-xs text-gray-500 dark:text-gray-400">
+            {formatFileSize(size, locale, 1, units)}
           </span>
         )}
       </div>
-      <div className="relative w-full  aspect-square bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden">
+      <div className="relative w-full aspect-square bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden">
         <Image
           src={imageSrc}
           alt={label}

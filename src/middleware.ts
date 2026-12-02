@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
-import { locales, defaultLocale, routing } from './i18n/routing';
+import { routing } from './i18n/routing';
 import { NOINDEX_TOOLS } from './lib/constants';
+import { stripLocalePrefix } from './i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 const retiredDownloaderPattern = /^\/(?:[a-z]{2}\/)?(?:ig-downloader|fb-video|snapchat)\/?$/;
-const translatedPath = new RegExp(`^/(${locales.filter(l => l !== defaultLocale).join('|')})(?=/|$)`);
 const noindexToolPaths = new Set(NOINDEX_TOOLS);
 
 // WASM routes that require SharedArrayBuffer (FFmpeg and 7z-wasm)
@@ -51,7 +51,8 @@ export default function middleware(request: NextRequest) {
   }
 
   const normalizedPath = request.nextUrl.pathname.replace(/\/$/, '') || '/';
-  if (translatedPath.test(normalizedPath) || noindexToolPaths.has(normalizedPath)) {
+  const canonicalPath = stripLocalePrefix(normalizedPath);
+  if (noindexToolPaths.has(canonicalPath)) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   }
 

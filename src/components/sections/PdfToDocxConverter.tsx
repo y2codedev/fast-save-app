@@ -4,12 +4,21 @@ import { Button, FileUploader } from "@/constants";
 import { useEffect, useRef, useState } from "react";
 import { FiUpload, FiFileText, FiDownload, FiCheck, FiFile } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { PDF_TO_WORD_MAX_BYTES, PDF_TO_WORD_MAX_MIB } from '@/lib/document-limits';
+import { formatFileSize, formatNumber } from '@/lib/formatters';
 
 function PdfToDocxConverter() {
   const t = useTranslations('PdfToDocx');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   
   const [isLoading, setIsLoading] = useState(false);
   const [docxBlobURL, setDocxBlobURL] = useState<string | null>(null);
@@ -34,7 +43,7 @@ function PdfToDocxConverter() {
     
     if (messageRef.current) {
       messageRef.current.style.color = '#4f46e5';
-      messageRef.current.textContent = "Initializing client-side PDF parser...";
+      messageRef.current.textContent = t('status.initializing');
     }
 
     let task: ReturnType<typeof import("pdfjs-dist").getDocument> | undefined;
@@ -53,7 +62,10 @@ function PdfToDocxConverter() {
 
       for (let i = 1; i <= pdf.numPages; i++) {
         if (messageRef.current) {
-          messageRef.current.textContent = `Extracting layout from page ${i} of ${pdf.numPages}...`;
+          messageRef.current.textContent = t('status.extractingPage', {
+            current: formatNumber(i, locale),
+            total: formatNumber(pdf.numPages, locale),
+          });
         }
         const page = await pdf.getPage(i);
         const textContent = await page.getTextContent();
@@ -111,11 +123,11 @@ function PdfToDocxConverter() {
       }
 
       if (!hasText) {
-        throw new Error("No selectable text found. Run OCR on scanned pages before converting.");
+        throw new Error(t('errors.noSelectableText'));
       }
 
       if (messageRef.current) {
-        messageRef.current.textContent = "Structuring Microsoft Word (.docx) file...";
+        messageRef.current.textContent = t('status.structuringDocx');
       }
 
       const doc = new Document({
@@ -136,7 +148,9 @@ function PdfToDocxConverter() {
       console.error("Conversion error:", error);
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
+        messageRef.current.textContent = t('errors.generic', {
+          error: error instanceof Error ? error.message : t('errors.conversionFailed'),
+        });
       }
     } finally {
       try { await task?.destroy(); } finally { setIsLoading(false); }
@@ -252,7 +266,7 @@ function PdfToDocxConverter() {
                       browseText={t('uploadBrowseText')}
                     />
                     <div className="text-center text-gray-500 dark:text-gray-400">
-                      <p>{t('supportedFormat', { limit: PDF_TO_WORD_MAX_MIB })}</p>
+                      <p>{t('supportedFormat', { limit: formatNumber(PDF_TO_WORD_MAX_MIB, locale) })}</p>
                     </div>
                   </motion.div>
                 )}
@@ -268,13 +282,13 @@ function PdfToDocxConverter() {
                     <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 w-full">
                       <div className="flex items-start sm:items-center gap-3">
                         <FiFile className="h-5 w-5 flex-shrink-0 text-green-600 mt-0.5 sm:mt-0" />
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 text-start">
                           <p className="font-medium text-green-800 dark:text-green-200">
                             {t('readyToConvert')}
                           </p>
                           <div className="text-sm text-green-700 dark:text-green-300 mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1 min-w-0">
-                            <span className="truncate block" title={pdfFile.name}>{pdfFile.name}</span>
-                            <span className="flex-shrink-0 whitespace-nowrap opacity-80">({(pdfFile.size / (1024 * 1024)).toFixed(2)} MB)</span>
+                            <span dir="ltr" className="truncate block" title={pdfFile.name}>{pdfFile.name}</span>
+                            <span dir="ltr" className="flex-shrink-0 whitespace-nowrap opacity-80">({formatFileSize(pdfFile.size, locale, 2, units)})</span>
                           </div>
                         </div>
                       </div>

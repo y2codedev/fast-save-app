@@ -12,13 +12,13 @@ const Group = () => {
     const pathName = usePathname();
     const isHome = pathName === '/';
     return (
-        <main>
+        <div>
             <HeroSection>
                 {!isHome && <DownloadForm />}
             </HeroSection>
 
             {/* Top Display Ad for Home Page (Above the Fold) */}
-            {isHome && (
+            {isHome && adsenseSlotId && (
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6">
                     <AdsenseAd slot={adsenseSlotId} height="min-h-[100px] md:h-[280px]" className="rounded-2xl overflow-hidden shadow-xs border border-gray-200 dark:border-gray-700/50" />
                 </div>
@@ -28,10 +28,12 @@ const Group = () => {
             {isHome && <HomeSEOContent />}
             
             {/* Bottom Display Ad */}
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-                <AdsenseAd slot={adsenseSlotId} height="min-h-[100px] md:h-[280px]" className="rounded-2xl overflow-hidden shadow-xs border border-gray-200 dark:border-gray-700/50" />
-            </div>
-        </main>
+            {adsenseSlotId && (
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+                    <AdsenseAd slot={adsenseSlotId} height="min-h-[100px] md:h-[280px]" className="rounded-2xl overflow-hidden shadow-xs border border-gray-200 dark:border-gray-700/50" />
+                </div>
+            )}
+        </div>
     )
 }
 

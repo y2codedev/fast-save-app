@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 
 function AudioTrimmer() {
   const t = useTranslations('AudioTrimmer');
+  const commonT = useTranslations('Common');
   const ffmpegRef = useRef<any>(null);
   const [loaded, setLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -52,13 +53,15 @@ function AudioTrimmer() {
         await loadMediaEngine(ffmpeg);
 
         if (messageRef.current) {
-          messageRef.current.textContent = "🔒 100% Private — Local processor ready!";
+          messageRef.current.textContent = commonT('processorReady');
         }
         setLoaded(true);
       } catch (error) {
         console.error("FFmpeg load error:", error);
         if (messageRef.current) {
-          messageRef.current.textContent = `Error loading processor: ${error instanceof Error ? error.message : String(error)}`;
+          messageRef.current.textContent = commonT('errorLoadingProcessor', {
+            error: error instanceof Error ? error.message : String(error),
+          });
         }
         throw error;
       } finally {
@@ -125,7 +128,7 @@ function AudioTrimmer() {
   const trimAudio = async () => {
     if (!audioFile) return;
     if (startTime >= endTime) {
-      alert("Start time must be before end time");
+      if (messageRef.current) messageRef.current.textContent = t('errors.startBeforeEnd');
       return;
     }
     if (!loaded) await loadFFmpeg();
@@ -151,7 +154,7 @@ function AudioTrimmer() {
         "-c", "copy",
         outputName
       ]);
-      if (exitCode !== 0) throw new Error("This file could not be converted. Check its format and try another file.");
+      if (exitCode !== 0) throw new Error(commonT('convertFailedCheckFormat'));
 
       const data: any = await ffmpeg.readFile(outputName);
       const audioBlob = new Blob([data], { type: audioFile.type || "audio/mpeg" });
@@ -160,7 +163,11 @@ function AudioTrimmer() {
       setConversionStep('complete');
     } catch (error) {
       console.error("Trim error:", error);
-      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) {
+        messageRef.current.textContent = commonT('errorWithDetail', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -253,18 +260,18 @@ function AudioTrimmer() {
 
             <div className="px-4 mb-10">
               <div className="flex justify-between items-center mb-4">
-                <span className="font-mono text-lg font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1 rounded-lg">
+                <span dir="ltr" className="font-mono text-lg font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1 rounded-lg">
                   {formatTime(startTime)}
                 </span>
                 <span className="text-sm font-medium text-gray-500">
-                  Duration: {formatTime(endTime - startTime)}
+                  {t('durationLabel')} <bdi dir="ltr">{formatTime(endTime - startTime)}</bdi>
                 </span>
-                <span className="font-mono text-lg font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-900/30 px-3 py-1 rounded-lg">
+                <span dir="ltr" className="font-mono text-lg font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-900/30 px-3 py-1 rounded-lg">
                   {formatTime(endTime)}
                 </span>
               </div>
 
-              <div className="relative h-16 flex items-center select-none touch-none" ref={trackRef}>
+              <div dir="ltr" className="relative h-16 flex items-center select-none touch-none" ref={trackRef}>
                 {/* Background Track */}
                 <div
                   className="absolute w-full h-8 bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden cursor-pointer"
@@ -421,16 +428,17 @@ function AudioTrimmer() {
                       <a
                         href={trimmedAudioURL}
                         download={`trimmed_${audioFile?.name}`}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1 text-lg"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1 text-lg"
                       >
-                        <FiDownload className="h-6 w-6" />
-                        Download Audio
+                        <FiDownload className="h-6 w-6" aria-hidden="true" />
+                        <span>{t('downloadBtn')}</span>
                       </a>
                       <button
+                        type="button"
                         onClick={resetConverter}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold py-4 px-6 rounded-xl transition-all duration-300 text-lg"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold py-4 px-6 rounded-xl transition-all duration-300 text-lg"
                       >
-                        Trim Another
+                        <span>{t('trimAnotherBtn')}</span>
                       </button>
                     </div>
                   </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
-import { getCanonicalUrl, getAlternateLanguages, getOgLocale } from '@/lib/seo';
+import { getTranslations } from 'next-intl/server';
+import { buildLocalizedMetadata } from '@/lib/seo';
 import VisualBreadcrumb from '@/components/ui/VisualBreadcrumb';
 import WebPageSchema from '@/components/seo/WebPageSchema';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
@@ -24,111 +25,79 @@ import {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const title = 'File Privacy & Processing | ConvertAllNow';
-  const description =
-    'Learn how ConvertAllNow handles files during conversion and how processing methods may differ between supported tools.';
+  const t = await getTranslations({ locale, namespace: 'LegalPages.filePrivacy' });
 
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      url: getCanonicalUrl(locale, '/file-privacy-security'),
-      siteName: 'ConvertAllNow',
-      locale: getOgLocale(locale),
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      site: '@convertallnow',
-      creator: '@convertallnow',
-    },
-    alternates: {
-      canonical: getCanonicalUrl(locale, '/file-privacy-security'),
-      languages: getAlternateLanguages('/file-privacy-security'),
-    },
-  };
+  return buildLocalizedMetadata({
+    locale,
+    path: '/file-privacy-security',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function FilePrivacySecurityPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const [t, breadcrumbT] = await Promise.all([
+    getTranslations({ locale, namespace: 'LegalPages.filePrivacy' }),
+    getTranslations({ locale, namespace: 'Breadcrumb' }),
+  ]);
 
   const breadcrumbItems = [
-    { name: 'Home', href: '/' },
-    { name: 'File Privacy & Processing', href: '/file-privacy-security' },
+    { name: breadcrumbT('home'), href: '/' },
+    { name: t('breadcrumbLabel'), href: '/file-privacy-security' },
   ];
+
+  const strongTag = { strong: (chunks: React.ReactNode) => <strong>{chunks}</strong> };
+  const codeTag = { code: (chunks: React.ReactNode) => <code dir="ltr">{chunks}</code> };
 
   const processingMatrix = [
     {
-      category: 'PDF Tools',
-      examples: 'Merge PDF, PDF to JPG, Image to PDF, Protect PDF, Unlock PDF, Split PDF',
-      location: 'Local Browser Sandbox (Client-Side)',
+      category: t('matrix.rows.pdf.category'),
+      examples: t('matrix.rows.pdf.examples'),
+      location: t('matrix.rows.pdf.location'),
       uploaded: false,
-      retention: 'Processed on-device; saved downloads remain on your device',
-      tech: 'pdf-lib / PDF.js / WebAssembly',
+      retention: t('matrix.rows.pdf.retention'),
+      tech: t('matrix.rows.pdf.tech'),
     },
     {
-      category: 'Image Tools',
-      examples: 'Image Compressor, Resize Image, Image Editor, Background Remover',
-      location: 'Local Browser Sandbox (Client-Side)',
+      category: t('matrix.rows.image.category'),
+      examples: t('matrix.rows.image.examples'),
+      location: t('matrix.rows.image.location'),
       uploaded: false,
-      retention: 'Processed on-device; saved downloads remain on your device',
-      tech: 'HTML5 Canvas / WebGL / On-Device Neural Model',
+      retention: t('matrix.rows.image.retention'),
+      tech: t('matrix.rows.image.tech'),
     },
     {
-      category: 'Video & Audio Tools',
-      examples: 'Video Compressor, Video Trimmer, Video to GIF, Audio Converter, Audio Trimmer',
-      location: 'Local Browser Sandbox (Client-Side)',
+      category: t('matrix.rows.video.category'),
+      examples: t('matrix.rows.video.examples'),
+      location: t('matrix.rows.video.location'),
       uploaded: false,
-      retention: 'Processed on-device; saved downloads remain on your device',
-      tech: 'FFmpeg WebAssembly (Local CPU / Multi-threading)',
+      retention: t('matrix.rows.video.retention'),
+      tech: t('matrix.rows.video.tech'),
     },
     {
-      category: 'Archive & ZIP Tools',
-      examples: 'Create ZIP, Unzip ZIP, Edit ZIP, Merge ZIP, 7Z / TAR / GZ / BZ2 / XZ Converters',
-      location: 'Local Browser Sandbox (Client-Side)',
+      category: t('matrix.rows.archive.category'),
+      examples: t('matrix.rows.archive.examples'),
+      location: t('matrix.rows.archive.location'),
       uploaded: false,
-      retention: 'Processed on-device; saved downloads remain on your device',
-      tech: 'Client JSZip / Libarchive WebAssembly',
+      retention: t('matrix.rows.archive.retention'),
+      tech: t('matrix.rows.archive.tech'),
     },
   ];
 
   const faqs = [
-    {
-      question: 'Are my confidential documents uploaded to ConvertAllNow servers?',
-      answer:
-        'No. For all file conversion and editing tools (PDF, image, audio, video, and archive utilities), the source files are read directly into your web browser using HTML5 File APIs. The conversion calculations happen entirely within your local hardware memory (RAM). No copy of your file is transmitted over the network to our servers.',
-    },
-    {
-      question: 'Can any ConvertAllNow staff or engineers view my files?',
-      answer:
-        'No. Because your files never leave your device during conversion, neither our team, our hosting providers, nor any automated cloud storage system has access to your document text, photos, video frames, or archive contents.',
-    },
-    {
-      question: 'How do I erase my processed files from temporary memory?',
-      answer:
-        'Closing the tab ends the conversion session. The browser manages memory reclamation. Original files and copies saved to Downloads remain on your device until you remove them.',
-    },
-    {
-      question: 'Why do very large files sometimes fail to convert?',
-      answer:
-        'Because processing is executed directly on your device rather than a cloud server farm, available memory is bounded by your device hardware (RAM) and browser memory limits. Very large 4K videos or massive multi-gigabyte archives may exhaust available browser memory. Try a smaller input and keep the original file until you have checked the result.',
-    },
-    {
-      question: 'Where can I read about cookies, website analytics, and advertising?',
-      answer:
-        'Information regarding website-level telemetry, Google Analytics, Google AdSense cookies, and user privacy rights is detailed in our dedicated Privacy Policy. File content is strictly segregated from website usage telemetry.',
-    },
+    { question: t('faqs.f1.q'), answer: t('faqs.f1.a') },
+    { question: t('faqs.f2.q'), answer: t('faqs.f2.a') },
+    { question: t('faqs.f3.q'), answer: t('faqs.f3.a') },
+    { question: t('faqs.f4.q'), answer: t('faqs.f4.a') },
+    { question: t('faqs.f5.q'), answer: t('faqs.f5.a') },
   ];
 
   return (
     <>
       <WebPageSchema
-        title="File Privacy & Processing | ConvertAllNow"
-        description="Learn how ConvertAllNow handles files during conversion and how processing methods may differ between supported tools."
+        title={t('metaTitle')}
+        description={t('metaDescription')}
         path="/file-privacy-security"
         locale={locale}
         dateModified="2026-09-25"
@@ -136,54 +105,45 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
       />
       <BreadcrumbSchema locale={locale} items={breadcrumbItems} />
 
-      <div className="w-full min-h-screen bg-slate-50 dark:bg-gray-950 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="w-full min-h-screen bg-slate-50 dark:bg-gray-950 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 text-start">
         <VisualBreadcrumb items={breadcrumbItems} className="mb-4 sm:mb-8" />
         <div className="max-w-5xl mx-auto space-y-12">
-
           {/* Hero Header */}
           <header className="text-center space-y-4 max-w-3xl mx-auto">
             <div className="inline-flex items-center justify-center p-3 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-2xl shadow-xs mb-2">
-              <ShieldCheckIcon className="w-10 h-10" />
+              <ShieldCheckIcon className="w-10 h-10" aria-hidden="true" />
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              File Privacy &amp; Processing at ConvertAllNow
+              {t('h1')}
             </h1>
             <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
-              A transparent, technical explanation of how ConvertAllNow handles your documents, media, and archives during conversion across our suite of online tools.
+              {t('subtitle')}
             </p>
           </header>
 
           {/* Core Principle Callout */}
           <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-3xl p-6 sm:p-8 space-y-3">
             <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-300 font-bold text-lg">
-              <LockClosedIcon className="w-6 h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-              <h2>Client-Side Processing Architecture</h2>
+              <LockClosedIcon className="w-6 h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0" aria-hidden="true" />
+              <h2>{t('principleTitle')}</h2>
             </div>
             <p className="text-emerald-900/90 dark:text-emerald-200/90 text-sm sm:text-base leading-relaxed">
-              Traditional online converters require uploading your confidential files to remote cloud servers for conversion. ConvertAllNow is built on a different model: our file conversion, image manipulation, audio/video transcoding, and archive tools run <strong>directly inside your web browser</strong> using modern client-side technologies (WebAssembly, HTML5 Canvas, and JavaScript). Your files stay on your device and are not uploaded to our servers.
+              {t.rich('principleDesc', strongTag)}
             </p>
           </div>
 
           {/* Section 1: How File Processing Works */}
           <section className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 p-6 sm:p-8 space-y-4 shadow-xs">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
-              <CpuChipIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-              <span>How File Processing Works</span>
+              <CpuChipIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              <span>{t('howTitle')}</span>
             </h2>
             <div className="text-sm sm:text-base text-gray-700 dark:text-gray-300 space-y-3 leading-relaxed">
-              <p>
-                When you use a ConvertAllNow file converter, the entire computational workflow executes locally within your web browser sandbox. Here is the operational cycle:
-              </p>
+              <p>{t('howIntro')}</p>
               <ol className="list-decimal ps-6 space-y-2">
-                <li>
-                  <strong>Local File Selection:</strong> When you drag and drop or select a file, the browser uses the standardized HTML5 File API to read the file into your device’s local memory (RAM) as a binary buffer.
-                </li>
-                <li>
-                  <strong>Client-Side Engine Execution:</strong> Rather than sending that buffer over an HTTP network request, client-side libraries compiled to WebAssembly or native JavaScript process the data directly on your device CPU or GPU.
-                </li>
-                <li>
-                  <strong>Local Output Creation:</strong> The resulting converted file is assembled into an in-memory <code>Blob</code> object, assigned a temporary local object URL (<code>blob:</code>), and downloaded directly to your device storage.
-                </li>
+                <li>{t.rich('howSteps.s1', strongTag)}</li>
+                <li>{t.rich('howSteps.s2', strongTag)}</li>
+                <li>{t.rich('howSteps.s3', { ...strongTag, ...codeTag })}</li>
               </ol>
             </div>
           </section>
@@ -192,22 +152,20 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
           <section className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 p-6 sm:p-8 space-y-6 shadow-xs">
             <div className="space-y-1">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
-                <DocumentTextIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                <span>Processing Methods by Tool Category</span>
+                <DocumentTextIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{t('matrix.title')}</span>
               </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                How different converter categories execute conversions and manage file lifecycle.
-              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{t('matrix.subtitle')}</p>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300">
-                    <th className="py-3.5 px-4 font-semibold">Category</th>
-                    <th className="py-3.5 px-4 font-semibold">Execution Location</th>
-                    <th className="py-3.5 px-4 font-semibold">Server Upload?</th>
-                    <th className="py-3.5 px-4 font-semibold">Data Retention</th>
+                    <th className="py-3.5 px-4 font-semibold">{t('matrix.headers.category')}</th>
+                    <th className="py-3.5 px-4 font-semibold">{t('matrix.headers.location')}</th>
+                    <th className="py-3.5 px-4 font-semibold">{t('matrix.headers.uploaded')}</th>
+                    <th className="py-3.5 px-4 font-semibold">{t('matrix.headers.retention')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -224,11 +182,11 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
                       <td className="py-4 px-4">
                         {row.uploaded ? (
                           <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">
-                            <CheckCircleIcon className="w-4 h-4" /> Yes
+                            <CheckCircleIcon className="w-4 h-4" aria-hidden="true" /> {t('matrix.yesBadge')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                            <XCircleIcon className="w-4 h-4" /> No (Zero Upload)
+                            <XCircleIcon className="w-4 h-4" aria-hidden="true" /> {t('matrix.noUploadBadge')}
                           </span>
                         )}
                       </td>
@@ -246,46 +204,71 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
           <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 space-y-3 shadow-xs">
               <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center">
-                <DocumentTextIcon className="w-6 h-6" />
+                <DocumentTextIcon className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">PDF &amp; Document Processing</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('techCards.pdf.title')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                Our <Link href="/pdf-tools" className="text-indigo-600 dark:text-indigo-400 underline font-medium">PDF Tools</Link> (such as Merge PDF, Protect PDF, and Unlock PDF) utilize client-side engines including <code>pdf-lib</code> and <code>PDF.js</code>. The document structure, text, form fields, and embedded fonts are manipulated purely in your browser’s JavaScript engine without transmitting any document bytes to remote servers.
+                {t.rich('techCards.pdf.body', {
+                  ...codeTag,
+                  pdfLink: (chunks) => (
+                    <Link href="/pdf-tools" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
               <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-2 list-disc list-inside">
-                <li>Files remain inside your computer or smartphone RAM buffer.</li>
-                <li>No network packet containing your file content is sent across the internet.</li>
-                <li>When you close the browser tab, the browser releases the page and its temporary memory according to the browser&rsquo;s own memory-management rules.</li>
+                <li>{t('techCards.pdf.b1')}</li>
+                <li>{t('techCards.pdf.b2')}</li>
+                <li>{t('techCards.pdf.b3')}</li>
               </ul>
             </div>
 
             <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 space-y-3 shadow-xs">
               <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center">
-                <PhotoIcon className="w-6 h-6" />
+                <PhotoIcon className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Image Manipulation &amp; Optimization</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('techCards.image.title')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                Tools like <Link href="/image-compressor" className="text-indigo-600 dark:text-indigo-400 underline font-medium">Image Compressor</Link>, Resize Image, and Background Remover render your graphic files into HTML5 Canvas and WebGL contexts. Color transforms, compression adjustments, and AI background isolation execute locally on your device’s hardware.
+                {t.rich('techCards.image.body', {
+                  compressorLink: (chunks) => (
+                    <Link href="/image-compressor" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
 
             <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 space-y-3 shadow-xs">
               <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center">
-                <FilmIcon className="w-6 h-6" />
+                <FilmIcon className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Video &amp; Audio Transcoding</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('techCards.video.title')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                Media conversion in our <Link href="/video-tools" className="text-indigo-600 dark:text-indigo-400 underline font-medium">Video &amp; Audio Tools</Link> is powered by WebAssembly builds of FFmpeg. Multi-threaded audio and video re-encoding runs inside an isolated browser Web Worker, using your device CPU and SharedArrayBuffer memory.
+                {t.rich('techCards.video.body', {
+                  videoLink: (chunks) => (
+                    <Link href="/video-tools" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
 
             <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 space-y-3 shadow-xs">
               <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center">
-                <FolderIcon className="w-6 h-6" />
+                <FolderIcon className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Archive &amp; Compression Utilities</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('techCards.archive.title')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                Our <Link href="/archive-tools" className="text-indigo-600 dark:text-indigo-400 underline font-medium">Archive Tools</Link> handle ZIP, 7Z, TAR, GZ, and BZ2 archives using client-side JSZip and WebAssembly ports of libarchive. Files are unpacked or compressed directly within your device memory buffers.
+                {t.rich('techCards.archive.body', {
+                  archiveLink: (chunks) => (
+                    <Link href="/archive-tools" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
           </section>
@@ -293,17 +276,15 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
           {/* Section 4: Supporting code and model downloads */}
           <section className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 p-6 sm:p-8 space-y-4 shadow-xs">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
-              <ServerStackIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-              <span>Supporting Code &amp; Model Downloads</span>
+              <ServerStackIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              <span>{t('assetsTitle')}</span>
             </h2>
             <div className="text-sm sm:text-base text-gray-700 dark:text-gray-300 space-y-3 leading-relaxed">
-              <p>
-                Some tools need supporting code, a WebAssembly engine, or a machine-learning model before local processing can begin:
-              </p>
+              <p>{t('assetsIntro')}</p>
               <ul className="list-disc ps-6 space-y-2">
-                <li>Your browser may download these application assets from ConvertAllNow or the library provider.</li>
-                <li>The selected file remains in browser memory and is not included in those asset requests.</li>
-                <li>Initial processing can take longer while a large engine or model is downloaded and initialized.</li>
+                <li>{t('assetsBullets.b1')}</li>
+                <li>{t('assetsBullets.b2')}</li>
+                <li>{t('assetsBullets.b3')}</li>
               </ul>
             </div>
           </section>
@@ -312,56 +293,38 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
           <section className="space-y-6">
             <div className="space-y-1">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
-                <ArrowPathIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                <span>Practical Processing Walkthroughs</span>
+                <ArrowPathIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{t('walkthroughTitle')}</span>
               </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Step-by-step technical examples showing what happens under the hood during conversions.
-              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{t('walkthroughSubtitle')}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Example 1: PDF */}
               <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 space-y-4 shadow-xs">
                 <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold">
-                  <DocumentTextIcon className="w-5 h-5" />
-                  <span>Example 1: Merging Two PDF Documents</span>
+                  <DocumentTextIcon className="w-5 h-5" aria-hidden="true" />
+                  <span>{t('walkthroughs.pdf.title')}</span>
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-400 space-y-2.5">
-                  <p>
-                    <strong>1. File Selection:</strong> You choose two PDF files (<code>doc1.pdf</code> and <code>doc2.pdf</code>).
-                  </p>
-                  <p>
-                    <strong>2. Binary Read:</strong> The browser reads both files into <code>Uint8Array</code> buffers allocated in your device RAM.
-                  </p>
-                  <p>
-                    <strong>3. Local Composition:</strong> The <code>pdf-lib</code> engine parses document cross-reference tables, combines page objects, and writes a unified PDF document structure in memory.
-                  </p>
-                  <p>
-                    <strong>4. Local Download:</strong> The browser creates a temporary local <code>blob:</code> URL. You click download, saving the merged PDF directly to disk. At no point did any network upload take place.
-                  </p>
+                  <p>{t.rich('walkthroughs.pdf.s1', { ...strongTag, ...codeTag })}</p>
+                  <p>{t.rich('walkthroughs.pdf.s2', { ...strongTag, ...codeTag })}</p>
+                  <p>{t.rich('walkthroughs.pdf.s3', { ...strongTag, ...codeTag })}</p>
+                  <p>{t.rich('walkthroughs.pdf.s4', { ...strongTag, ...codeTag })}</p>
                 </div>
               </div>
 
               {/* Example 2: Image */}
               <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 space-y-4 shadow-xs">
                 <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-bold">
-                  <PhotoIcon className="w-5 h-5" />
-                  <span>Example 2: Compressing a JPEG Photo</span>
+                  <PhotoIcon className="w-5 h-5" aria-hidden="true" />
+                  <span>{t('walkthroughs.image.title')}</span>
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-400 space-y-2.5">
-                  <p>
-                    <strong>1. File Selection:</strong> You select a 12 MB camera photo from your local disk.
-                  </p>
-                  <p>
-                    <strong>2. Canvas Drawing:</strong> The browser decodes the image bitmap and draws it onto an off-screen HTML5 <code>&lt;canvas&gt;</code> element in device memory.
-                  </p>
-                  <p>
-                    <strong>3. Client Re-encoding:</strong> The browser calls <code>canvas.toBlob()</code> with your chosen quality setting, applying discrete cosine transform compression locally.
-                  </p>
-                  <p>
-                    <strong>4. Instant Download:</strong> The compressed 1.8 MB JPEG is exported directly from the canvas buffer to your downloads folder without sending any pixel data over the internet.
-                  </p>
+                  <p>{t.rich('walkthroughs.image.s1', strongTag)}</p>
+                  <p>{t.rich('walkthroughs.image.s2', { ...strongTag, ...codeTag })}</p>
+                  <p>{t.rich('walkthroughs.image.s3', { ...strongTag, ...codeTag })}</p>
+                  <p>{t.rich('walkthroughs.image.s4', strongTag)}</p>
                 </div>
               </div>
             </div>
@@ -370,23 +333,15 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
           {/* Section 6: Security Boundaries & Hardware Considerations */}
           <section className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 p-6 sm:p-8 space-y-4 shadow-xs">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
-              <ExclamationTriangleIcon className="w-6 h-6 text-amber-500" />
-              <span>Technical Boundaries &amp; Hardware Considerations</span>
+              <ExclamationTriangleIcon className="w-6 h-6 text-amber-500" aria-hidden="true" />
+              <span>{t('limitsTitle')}</span>
             </h2>
             <div className="text-sm sm:text-base text-gray-700 dark:text-gray-300 space-y-3 leading-relaxed">
-              <p>
-                Local browser processing keeps selected file content on your device, but it remains governed by device-side hardware boundaries:
-              </p>
+              <p>{t('limitsIntro')}</p>
               <ul className="list-disc ps-6 space-y-2">
-                <li>
-                  <strong>Device Memory (RAM) Limitations:</strong> Available memory varies by device and browser. Very large files may cause browser tabs to display an out-of-memory error.
-                </li>
-                <li>
-                  <strong>CPU &amp; Battery Usage:</strong> Complex conversions (such as high-definition video compression via FFmpeg WebAssembly) utilize your device’s local CPU cores. This may temporarily increase CPU utilization and fan activity during intensive processing.
-                </li>
-                <li>
-                  <strong>Web Sandbox Security:</strong> All scripts execute strictly within standard browser security sandbox boundaries. Scripts cannot access arbitrary folders or read any files on your hard drive other than the specific files you select.
-                </li>
+                <li>{t.rich('limitsItems.ram', strongTag)}</li>
+                <li>{t.rich('limitsItems.cpu', strongTag)}</li>
+                <li>{t.rich('limitsItems.sandbox', strongTag)}</li>
               </ul>
             </div>
           </section>
@@ -395,12 +350,10 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
           <section className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 p-6 sm:p-8 space-y-6 shadow-xs">
             <div className="space-y-1">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
-                <QuestionMarkCircleIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                <span>Frequently Asked Questions</span>
+                <QuestionMarkCircleIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{t('faqTitle')}</span>
               </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Direct answers to common technical questions about file privacy.
-              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{t('faqSubtitle')}</p>
             </div>
 
             <div className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -416,9 +369,9 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
           {/* Cross-Linking & Contact Footer */}
           <section className="bg-gradient-to-br from-indigo-900 to-violet-950 text-white rounded-3xl p-8 sm:p-10 space-y-6 shadow-lg">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold">Related Policies &amp; Inquiries</h2>
+              <h2 className="text-2xl font-bold">{t('footerTitle')}</h2>
               <p className="text-indigo-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-                This page explains technical file processing mechanics. For broader data handling practices or service terms, explore our related legal resources:
+                {t('footerDesc')}
               </p>
             </div>
 
@@ -427,20 +380,20 @@ export default async function FilePrivacySecurityPage({ params }: { params: Prom
                 href="/privacy"
                 className="inline-flex items-center gap-2 bg-white text-indigo-900 font-bold px-5 py-2.5 rounded-full hover:bg-indigo-50 transition-colors text-sm shadow-xs"
               >
-                <span>Privacy Policy (Cookies &amp; Data)</span>
+                <span>{t('links.privacy')}</span>
               </Link>
               <Link
                 href="/terms"
                 className="inline-flex items-center gap-2 bg-indigo-800/80 text-white font-bold px-5 py-2.5 rounded-full hover:bg-indigo-700/80 transition-colors text-sm border border-indigo-700/60"
               >
-                <span>Terms of Use (Usage Rules)</span>
+                <span>{t('links.terms')}</span>
               </Link>
               <a
                 href="mailto:support@y2code.com"
                 className="inline-flex items-center gap-2 bg-transparent text-indigo-200 font-medium px-4 py-2.5 rounded-full hover:text-white transition-colors text-sm"
               >
-                <EnvelopeIcon className="w-4 h-4" />
-                <span>Contact Engineering: support@y2code.com</span>
+                <EnvelopeIcon className="w-4 h-4" aria-hidden="true" />
+                <span>{t('links.emailPrefix')}: support@y2code.com</span>
               </a>
             </div>
           </section>

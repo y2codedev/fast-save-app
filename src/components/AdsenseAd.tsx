@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import {
   ADS_CLIENT_ID,
   canShowAds,
@@ -17,6 +18,7 @@ type Props = {
 }
 
 export default function AdsenseAd({ slot, height = 'min-h-[280px]', className = '' }: Props) {
+  const t = useTranslations('Ads')
   const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '200px 0px' })
   const clientId = ADS_CLIENT_ID
   const pathname = usePathname()
@@ -57,32 +59,38 @@ export default function AdsenseAd({ slot, height = 'min-h-[280px]', className = 
 
   if (!allowed) return null;
 
-  // Always show a clean placeholder in local development
   if (isDevelopment) {
     return (
-      <div className={`w-full ${height} ${className} flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-800/50 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-2`}>
-        <span className="text-gray-500 dark:text-gray-400 font-medium text-center">Advertisement Placeholder</span>
-        <span className="text-xs text-gray-400 dark:text-gray-500 mt-2 text-center leading-tight">(Real ads will show in production via Auto Ads & AdSense)</span>
-      </div>
+      <aside
+        aria-label={t('advertisement')}
+        className={`my-6 w-full ${height} ${className} flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-800/50 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-4`}
+      >
+        <span className="text-gray-600 dark:text-gray-300 font-medium text-center">
+          {t('placeholderTitle')}
+        </span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center leading-tight">
+          {t('placeholderNote')}
+        </span>
+      </aside>
     )
   }
 
-  // Hide completely in production if slot or clientId is missing
   if (!clientId || !slot) {
     return null;
   }
 
   return (
-    <div
+    <aside
       ref={ref}
-      className={`relative w-full ${height} ${className} flex flex-col justify-center items-center bg-gray-50/50 dark:bg-gray-900/50 overflow-hidden`}
+      aria-label={t('advertisement')}
+      className={`my-6 relative w-full ${height} ${className} flex flex-col justify-center items-center bg-gray-50/70 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-800 rounded-xl pt-7 pb-3 px-3 overflow-hidden`}
     >
-      <span className="absolute top-0 start-0 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-[10px] px-2 py-0.5 rounded-ee-lg z-10 opacity-80">
-        Advertisement
+      <span className="absolute top-0 start-0 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-[11px] font-medium px-2.5 py-0.5 rounded-ee-lg z-10">
+        {t('advertisement')}
       </span>
-      
+
       {inView && (
-        <div className="w-full h-full flex items-center justify-center pt-4">
+        <div className="w-full h-full flex items-center justify-center">
           <ins
             ref={adRef}
             className="adsbygoogle block w-full"
@@ -94,6 +102,6 @@ export default function AdsenseAd({ slot, height = 'min-h-[280px]', className = 
           />
         </div>
       )}
-    </div>
+    </aside>
   )
 }

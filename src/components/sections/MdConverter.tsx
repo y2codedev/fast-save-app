@@ -7,10 +7,19 @@ import { useRef, useState } from "react";
 import { FiUpload, FiFileText, FiDownload, FiCheck, FiFile } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { marked } from "marked";
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatFileSize } from '@/lib/formatters';
 
 function MdConverter() {
   const t = useTranslations('MdConverter');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [mdFile, setMdFile] = useState<File | null>(null);
   const [htmlContent, setHtmlContent] = useState<string>("");
@@ -47,7 +56,7 @@ function MdConverter() {
     if (!htmlContent || !contentRef.current) return;
     setIsLoading(true);
     try {
-      if (messageRef.current) messageRef.current.textContent = "Generating PDF...";
+      if (messageRef.current) messageRef.current.textContent = t('status.generatingPdf');
       const html2pdf = (await import('html2pdf.js')).default;
       
       // Measure the current rendered height to dynamically adjust scale and avoid browser canvas limits on massive documents
@@ -73,10 +82,10 @@ function MdConverter() {
 
       await html2pdf().set(opt).from(pdfHtml).save();
       
-      if (messageRef.current) messageRef.current.textContent = "PDF Downloaded Successfully!";
+      if (messageRef.current) messageRef.current.textContent = t('status.pdfDownloaded');
     } catch (error) {
       console.error("PDF Conversion error:", error);
-      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) messageRef.current.textContent = t('errors.generic', { error: error instanceof Error ? error.message : String(error) });
     } finally {
       setIsLoading(false);
     }
@@ -86,7 +95,7 @@ function MdConverter() {
     if (!htmlContent) return;
     setIsLoading(true);
     try {
-      if (messageRef.current) messageRef.current.textContent = "Generating Word Document...";
+      if (messageRef.current) messageRef.current.textContent = t('status.generatingWord');
       
       // Zero-dependency native MS Word HTML document generation
       const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
@@ -101,10 +110,10 @@ function MdConverter() {
       fileDownload.click();
       document.body.removeChild(fileDownload);
 
-      if (messageRef.current) messageRef.current.textContent = "Word Document Downloaded Successfully!";
+      if (messageRef.current) messageRef.current.textContent = t('status.wordDownloaded');
     } catch (error) {
       console.error("Word Conversion error:", error);
-      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) messageRef.current.textContent = t('errors.generic', { error: error instanceof Error ? error.message : String(error) });
     } finally {
       setIsLoading(false);
     }
@@ -221,16 +230,18 @@ function MdConverter() {
                   >
                     <div className="flex bg-gray-100 dark:bg-gray-700/50 p-1 rounded-xl w-full">
                       <button 
+                        type="button"
                         onClick={() => setUploadMode('file')}
                         className={`flex-1 py-2 px-4 text-sm font-medium rounded-lg transition-colors ${uploadMode === 'file' ? 'bg-white dark:bg-gray-600 shadow text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
                       >
-                        Upload File
+                        {t('uploadFileTab')}
                       </button>
                       <button 
+                        type="button"
                         onClick={() => setUploadMode('paste')}
                         className={`flex-1 py-2 px-4 text-sm font-medium rounded-lg transition-colors ${uploadMode === 'paste' ? 'bg-white dark:bg-gray-600 shadow text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
                       >
-                        Paste Content
+                        {t('pasteContentTab')}
                       </button>
                     </div>
 
@@ -247,17 +258,19 @@ function MdConverter() {
                     ) : (
                       <div className="flex-1 flex flex-col space-y-4 mt-4 h-full">
                         <textarea
+                          dir="ltr"
                           value={pastedContent}
                           onChange={(e) => setPastedContent(e.target.value)}
-                          placeholder="Paste your markdown content here..."
+                          placeholder={t('pastePlaceholder')}
                           className="flex-1 w-full p-4 min-h-[250px] border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none resize-none custom-scrollbar text-gray-800 dark:text-gray-200"
                         ></textarea>
                         <button
+                          type="button"
                           onClick={handlePasteConvert}
                           disabled={!pastedContent.trim()}
-                          className="w-full inline-flex items-center whitespace-nowrap justify-center gap-2 border border-transparent cursor-pointer text-sm font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 shadow-md disabled:opacity-50 disabled:cursor-not-allowed py-3 px-4 transition-all duration-300 hover:-translate-y-1"
+                          className="w-full inline-flex items-center justify-center gap-2 border border-transparent cursor-pointer text-sm font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 shadow-md disabled:opacity-50 disabled:cursor-not-allowed py-3 px-4 transition-all duration-300 hover:-translate-y-1"
                         >
-                          Preview Content
+                          {t('previewContentBtn')}
                         </button>
                       </div>
                     )}
@@ -280,9 +293,9 @@ function MdConverter() {
                             {t('fileParsedMsg')}
                           </p>
                           <div className="text-sm text-green-700 dark:text-green-300 mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1 min-w-0">
-                            <span className="truncate block" title={mdFile.name}>{mdFile.name}</span>
+                            <span dir="ltr" className="truncate block" title={mdFile.name}>{mdFile.name}</span>
                             {uploadMode === 'file' && (
-                              <span className="flex-shrink-0 whitespace-nowrap opacity-80">({(mdFile.size / 1024).toFixed(2)} KB)</span>
+                              <span dir="ltr" className="flex-shrink-0 whitespace-nowrap opacity-80">({formatFileSize(mdFile.size, locale, 2, units)})</span>
                             )}
                           </div>
                         </div>
@@ -364,14 +377,14 @@ function MdConverter() {
           .prose p { margin-bottom: 1em; line-height: 1.6; }
           .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6, .prose p, .prose li, .prose pre, .prose blockquote, .prose tr { page-break-inside: avoid; break-inside: avoid; }
           .prose a { color: #4f46e5; text-decoration: underline; }
-          .prose ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
-          .prose ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
-          .prose blockquote { border-left: 4px solid #e5e7eb; padding-left: 1em; color: #6b7280; font-style: italic; }
+          .prose ul { list-style-type: disc; padding-inline-start: 1.5em; margin-bottom: 1em; }
+          .prose ol { list-style-type: decimal; padding-inline-start: 1.5em; margin-bottom: 1em; }
+          .prose blockquote { border-inline-start: 4px solid #e5e7eb; padding-inline-start: 1em; color: #6b7280; font-style: italic; }
           .prose code { background-color: #f3f4f6; padding: 0.2em 0.4em; border-radius: 0.25rem; font-family: monospace; font-size: 0.875em; }
-          .prose pre { background-color: #1f2937; color: #f9fafb; padding: 1em; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1em; }
+          .prose pre { background-color: #1f2937; color: #f9fafb; padding: 1em; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1em; direction: ltr; }
           .prose pre code { background-color: transparent; padding: 0; color: inherit; }
           .prose table { width: 100%; border-collapse: collapse; margin-bottom: 1em; }
-          .prose th, .prose td { border: 1px solid #e5e7eb; padding: 0.5em 1em; text-align: left; }
+          .prose th, .prose td { border: 1px solid #e5e7eb; padding: 0.5em 1em; text-align: start; }
           .prose th { background-color: #f9fafb; font-weight: bold; }
           .custom-scrollbar::-webkit-scrollbar { width: 8px; }
           .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }

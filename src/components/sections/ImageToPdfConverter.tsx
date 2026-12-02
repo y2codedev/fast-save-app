@@ -9,8 +9,9 @@ import { jsPDF } from "jspdf";
 import { DndContext, closestCenter, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import PrivacyBadge from '@/components/ui/PrivacyBadge';
+import { formatNumber } from '@/lib/formatters';
 
 type PdfImage = {
   id: string;
@@ -19,6 +20,8 @@ type PdfImage = {
 };
 
 function SortableImageItem({ img, index, removeImage }: { img: PdfImage, index: number, removeImage: (id: string) => void }) {
+  const t = useTranslations('ImageToPdf');
+  const locale = useLocale();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: img.id });
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -37,8 +40,8 @@ function SortableImageItem({ img, index, removeImage }: { img: PdfImage, index: 
     >
       <button 
         type="button"
-        aria-label="Remove image"
-        title="Remove image"
+        aria-label={t('removeImageAria')}
+        title={t('removeImageAria')}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => { e.stopPropagation(); removeImage(img.id); }}
         className="absolute top-2 end-2 z-20 bg-white/90 dark:bg-gray-800/90 text-gray-500 hover:text-red-500 p-1.5 rounded-full shadow-sm hover:shadow-md transition-all opacity-0 group-hover:opacity-100"
@@ -48,11 +51,11 @@ function SortableImageItem({ img, index, removeImage }: { img: PdfImage, index: 
       
       <div className="w-full h-full p-2 pb-8 flex items-center justify-center pointer-events-none">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img.preview} alt={`Page ${index + 1}`} className="max-w-full max-h-full object-contain drop-shadow-sm" />
+        <img src={img.preview} alt={t('pageLabel', { page: formatNumber(index + 1, locale) })} className="max-w-full max-h-full object-contain drop-shadow-sm" />
       </div>
 
       <div className="absolute bottom-0 start-0 end-0 h-12 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center pb-2 pointer-events-none">
-        <span className="text-white text-xs font-semibold drop-shadow-md">Page {index + 1}</span>
+        <span className="text-white text-xs font-semibold drop-shadow-md">{t('pageLabel', { page: formatNumber(index + 1, locale) })}</span>
       </div>
     </div>
   );
@@ -60,12 +63,14 @@ function SortableImageItem({ img, index, removeImage }: { img: PdfImage, index: 
 
 export default function ImageToPdfConverter() {
   const t = useTranslations('ImageToPdf');
+  const locale = useLocale();
   const adsenseSlotId = process.env.NEXT_PUBLIC_GOOGLE_ADS_SLOT_ID as string;
   const [pdfImages, setPdfImages] = useState<PdfImage[]>([]);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [conversionStep, setConversionStep] = useState<'upload' | 'convert' | 'complete'>('upload');
   const [isDragActive, setIsDragActive] = useState(false);
+  const [uploadWarning, setUploadWarning] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // PDF Settings State
@@ -102,14 +107,15 @@ export default function ImageToPdfConverter() {
       const MAX_IMAGES = 30;
       const spaceLeft = MAX_IMAGES - pdfImages.length;
       
+      setUploadWarning(null);
       if (spaceLeft <= 0) {
-        alert("You have reached the maximum limit of 30 images per PDF.");
+        setUploadWarning(t('errors.maxImages', { max: formatNumber(MAX_IMAGES, locale) }));
         return;
       }
       
       let imagesToAdd = validImages;
       if (validImages.length > spaceLeft) {
-        alert(`You can only add ${spaceLeft} more image(s). Only the first ${spaceLeft} images will be added.`);
+        setUploadWarning(t('errors.spaceLeft', { count: spaceLeft, formattedCount: formatNumber(spaceLeft, locale) }));
         imagesToAdd = validImages.slice(0, spaceLeft);
       }
 
@@ -272,9 +278,9 @@ export default function ImageToPdfConverter() {
           <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-3 sm:p-4 shadow-sm border border-white/20 dark:border-gray-700/50">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-8">
               {[
-                { step: 'upload', label: 'Select Images', icon: FiImage },
-                { step: 'convert', label: 'Generate PDF', icon: FiLayers },
-                { step: 'complete', label: 'Download', icon: FiDownload },
+                { step: 'upload', label: t('stepSelectImages'), icon: FiImage },
+                { step: 'convert', label: t('stepGeneratePdf'), icon: FiLayers },
+                { step: 'complete', label: t('stepDownload'), icon: FiDownload },
               ].map(({ step, label, icon: Icon }, index) => (
                 <div key={step} className="flex items-center gap-3 sm:gap-4">
                   <div className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 transition-all duration-300 ${
@@ -326,6 +332,12 @@ export default function ImageToPdfConverter() {
                 
               <PrivacyBadge className="mb-4" />
 
+              {uploadWarning && (
+                <div role="alert" className="mb-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-2.5 text-sm text-amber-800 dark:text-amber-200">
+                  {uploadWarning}
+                </div>
+              )}
+
               {pdfImages.length === 0 ? (
                 <div 
                   className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-300 cursor-pointer flex-1 flex flex-col items-center justify-center min-h-[300px] ${
@@ -347,16 +359,16 @@ export default function ImageToPdfConverter() {
               ) : (
                 <div className="flex flex-col h-full">
                   {/* Top Bar */}
-                  <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700 gap-2">
                     <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-semibold">
-                      <FiImage className="h-5 w-5" />
-                      <span>{pdfImages.length} images selected</span>
+                      <FiImage className="h-5 w-5" aria-hidden="true" />
+                      <span>{t('imagesSelectedCount', { count: pdfImages.length, formattedCount: formatNumber(pdfImages.length, locale) })}</span>
                     </div>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">Each image = 1 PDF page</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">{t('eachImageOnePage')}</span>
                   </div>
 
                   {/* Draggable Grid */}
-                  <div className="flex-1 overflow-y-auto pe-2 custom-scrollbar -mr-2">
+                  <div className="flex-1 overflow-y-auto pe-2 custom-scrollbar -me-2">
                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                       <SortableContext items={pdfImages.map(img => img.id)} strategy={rectSortingStrategy}>
                         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -488,8 +500,8 @@ export default function ImageToPdfConverter() {
                     <span className="font-medium">{t('resultTitle')} - {t('resultDesc')}</span>
                   </div>
                   
-                  <div className="w-full aspect-[4/5] bg-gray-100 dark:bg-gray-900 rounded-xl mb-6 overflow-hidden border border-gray-200 dark:border-gray-700 inline-flex items-center whitespace-nowrap justify-center relative">
-                    <iframe src={`${pdfUrl}#toolbar=0`} className="w-full h-full" title="PDF Preview" />
+                  <div className="w-full aspect-[4/5] bg-gray-100 dark:bg-gray-900 rounded-xl mb-6 overflow-hidden border border-gray-200 dark:border-gray-700 flex items-center justify-center relative">
+                    <iframe src={`${pdfUrl}#toolbar=0`} className="w-full h-full" title={t('previewFrameTitle')} />
                     <div className="absolute bottom-4 end-4 text-xs font-medium bg-black/60 text-white px-3 py-1 rounded-full backdrop-blur-md">{t('preview')}</div>
                   </div>
 
@@ -497,21 +509,22 @@ export default function ImageToPdfConverter() {
                     <a
                       href={pdfUrl}
                       download="Converted_Images.pdf"
-                      className="w-full inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                     >
-                      <FiDownload className="h-5 w-5" />
-                      {t('downloadBtn')}
+                      <FiDownload className="h-5 w-5" aria-hidden="true" />
+                      <span>{t('downloadBtn')}</span>
                     </a>
                     
                     <button
+                      type="button"
                       onClick={() => {
                         setPdfUrl(null);
                         setConversionStep('convert');
                       }}
-                      className="w-full inline-flex items-center whitespace-nowrap justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 font-semibold py-3.5 px-6 rounded-xl transition-all duration-300"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 font-semibold py-3.5 px-6 rounded-xl transition-all duration-300"
                     >
-                      <FiLayers className="h-5 w-5" />
-                      Edit Settings & Regenerate
+                      <FiLayers className="h-5 w-5" aria-hidden="true" />
+                      <span>{t('editSettingsBtn')}</span>
                     </button>
 
                     <button

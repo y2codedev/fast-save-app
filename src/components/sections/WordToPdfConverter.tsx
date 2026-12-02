@@ -6,10 +6,19 @@ import { useRef, useState } from "react";
 import { FiUpload, FiFileText, FiDownload, FiCheck, FiFile } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatFileSize } from "@/lib/formatters";
 
 export default function WordToPdfConverter() {
   const t = useTranslations('ConverterUI');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [pdfBlobURL, setPdfBlobURL] = useState<string | null>(null);
   const [wordFile, setWordFile] = useState<File | null>(null);
@@ -20,7 +29,7 @@ export default function WordToPdfConverter() {
     if (!file.name.toLowerCase().endsWith('.docx')) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.textContent = "Error: Please upload a valid Microsoft Word (.docx) file.";
+        messageRef.current.textContent = t('errors.invalidDocx');
       }
       return;
     }
@@ -28,7 +37,7 @@ export default function WordToPdfConverter() {
     if (file.size > 30 * 1024 * 1024) {
       if (messageRef.current) {
         messageRef.current.style.color = '#ef4444';
-        messageRef.current.textContent = "Error: File is too large. Max size is 30MB.";
+        messageRef.current.textContent = t('errors.fileTooLarge30');
       }
       return;
     }
@@ -45,7 +54,7 @@ export default function WordToPdfConverter() {
     if (acceptedFiles.length > 0) {
       handleFileChange(acceptedFiles[0]);
     } else if (rejectedFiles.length > 0 && rejectedFiles[0]?.file) {
-      setSelectionError("Choose one non-empty DOCX up to 30 MiB.");
+      setSelectionError(t('errors.chooseDocx30'));
     }
   };
 
@@ -77,7 +86,7 @@ export default function WordToPdfConverter() {
       const renderedHtml = DOMPurify.sanitize(htmlResult.value, { USE_PROFILES: { html: true } });
 
       if (messageRef.current) {
-        messageRef.current.textContent = "Compiling vector PDF pages in your browser memory...";
+        messageRef.current.textContent = t('status.compilingPdf');
       }
 
       // Create an offscreen document container for PDF printing
@@ -88,7 +97,7 @@ export default function WordToPdfConverter() {
       container.style.fontFamily = "Arial, sans-serif";
       container.style.fontSize = "14px";
       container.style.lineHeight = "1.6";
-      container.innerHTML = renderedHtml || "<p>Document contained no renderable text or tables.</p>";
+      container.innerHTML = renderedHtml || `<p>${t('status.noRenderableText')}</p>`;
       // html2pdf mounts its own measured clone before rendering.
 
       // Import html2pdf for rendering DOM to PDF Blob
@@ -113,7 +122,7 @@ export default function WordToPdfConverter() {
       console.error("Word to PDF error:", error);
       if (messageRef.current) {
         messageRef.current.style.color = "#ef4444";
-        messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : "Conversion failed."}`;
+        messageRef.current.textContent = t('errors.generic', { error: error instanceof Error ? error.message : t('errors.conversionFailed') });
       }
     } finally {
       setIsLoading(false);
@@ -262,13 +271,13 @@ export default function WordToPdfConverter() {
                     <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 w-full">
                       <div className="flex items-start sm:items-center gap-3">
                         <FiFile className="h-5 w-5 flex-shrink-0 text-green-600 mt-0.5 sm:mt-0" />
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 text-start">
                           <p className="font-medium text-green-800 dark:text-green-200">
-                            Word Document Ready
+                            {t('wordDocReady')}
                           </p>
                           <div className="text-sm text-green-700 dark:text-green-300 mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1 min-w-0">
-                            <span className="truncate block" title={wordFile.name}>{wordFile.name}</span>
-                            <span className="flex-shrink-0 whitespace-nowrap opacity-80">({(wordFile.size / (1024 * 1024)).toFixed(2)} MB)</span>
+                            <span dir="ltr" className="truncate block" title={wordFile.name}>{wordFile.name}</span>
+                            <span dir="ltr" className="flex-shrink-0 whitespace-nowrap opacity-80">({formatFileSize(wordFile.size, locale, 2, units)})</span>
                           </div>
                         </div>
                       </div>
@@ -278,30 +287,32 @@ export default function WordToPdfConverter() {
 
                     <div className="flex flex-col sm:flex-row gap-3">
                       <button
+                        type="button"
                         onClick={convertToPdf}
                         disabled={isLoading}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 border border-transparent cursor-pointer text-sm font-bold rounded-xl text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 disabled:cursor-not-allowed py-3 px-6 transition-all duration-300 shadow-md"
+                        className="flex-1 inline-flex items-center justify-center gap-2 border border-transparent cursor-pointer text-sm font-bold rounded-xl text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 disabled:cursor-not-allowed py-3 px-6 transition-all duration-300 shadow-md"
                       >
                         {isLoading ? (
                           <>
                             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                            Converting to PDF...
+                            <span>{t('convertingToPdfBtn')}</span>
                           </>
                         ) : (
                           <>
                             <FiFileText className="w-4 h-4" />
-                            Convert to PDF Now
+                            <span>{t('convertToPdfNowBtn')}</span>
                           </>
                         )}
                       </button>
 
                       <button
+                        type="button"
                         onClick={resetConverter}
                         disabled={isLoading}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-bold py-3 px-4 rounded-xl text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-bold py-3 px-4 rounded-xl text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <FiUpload className="w-4 h-4" />
-                        Different File
+                        <span>{t('differentFileBtn')}</span>
                       </button>
                     </div>
                   </motion.div>

@@ -5,11 +5,20 @@ import { useDropzone } from 'react-dropzone';
 import { PDFDocument } from 'pdf-lib';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, UploadCloud, X, ArrowUp, ArrowDown, Download, AlertCircle, FilePlus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import PrivacyBadge from '@/components/ui/PrivacyBadge';
+import { formatFileSize, formatNumber } from '@/lib/formatters';
 
 export default function MergePdf() {
   const t = useTranslations('MergePdf');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +62,7 @@ export default function MergePdf() {
 
   const mergePdfs = async () => {
     if (files.length < 2) {
-      setError("Please add at least 2 PDF files to merge.");
+      setError(t('errors.minTwoFiles'));
       return;
     }
 
@@ -77,7 +86,7 @@ export default function MergePdf() {
       setMergedPdfUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Failed to merge PDFs. Make sure they are not password protected.");
+      setError(t('errors.mergeFailed'));
     } finally {
       setLoading(false);
     }
@@ -86,8 +95,8 @@ export default function MergePdf() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-5 px-4 sm:px-6 py-2">
       <div className="text-center mb-4">
-        <div className="inline-flex items-center whitespace-nowrap justify-center w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/30 mb-2">
-            <Layers className="w-6 h-6 text-rose-600 dark:text-rose-400" />
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/30 mb-2">
+            <Layers className="w-6 h-6 text-rose-600 dark:text-rose-400" aria-hidden="true" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white mb-2">
             {t('titleMain')}
@@ -95,7 +104,7 @@ export default function MergePdf() {
         <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-3">
             {t('subtitle')}
         </p>
-        <PrivacyBadge text="Your PDFs are merged locally in your browser using pdf-lib. No documents are uploaded to our servers." />
+        <PrivacyBadge text={t('privacyText')} />
       </div>
 
       {/* Dropzone */}
@@ -103,33 +112,33 @@ export default function MergePdf() {
         {...getRootProps()} 
         className={`relative group cursor-pointer border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition-all duration-300 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm ${isDragActive ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-900/20' : 'border-gray-300 dark:border-gray-700 hover:border-rose-400 hover:bg-rose-50/30 dark:hover:bg-rose-900/10'}`}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps({ 'aria-label': t('uploadTitle') })} />
         <div className="flex flex-col items-center justify-center space-y-2 sm:space-y-3">
           <div className={`p-3 rounded-full transition-colors duration-300 ${isDragActive ? 'bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 group-hover:bg-rose-50 dark:group-hover:bg-rose-900/30 group-hover:text-rose-500'}`}>
-            <UploadCloud className="w-8 h-8" />
+            <UploadCloud className="w-8 h-8" aria-hidden="true" />
           </div>
           <div>
             <p className="text-base sm:text-lg font-semibold text-gray-700 dark:text-gray-200">
               {isDragActive ? t('uploadDesc') : t('uploadTitle')}
             </p>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Only .pdf files are supported.
+              {t('onlyPdfSupported')}
             </p>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 p-4 rounded-xl inline-flex items-center whitespace-nowrap gap-3 text-red-600 dark:text-red-400">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+        <div role="alert" className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 p-4 rounded-xl flex items-center gap-3 text-red-600 dark:text-red-400 text-start">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
           <p className="font-medium text-sm">{error}</p>
         </div>
       )}
 
       {files.length > 0 && (
         <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Selected Files ({files.length})</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('selectedFilesCount', { count: formatNumber(files.length, locale) })}</h3>
             <span className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">{t('tip1')}</span>
           </div>
           
@@ -141,33 +150,33 @@ export default function MergePdf() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className=" inline-flex items-center whitespace-nowrap justify-between p-3 sm:p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700"
+                  className="flex items-center justify-between p-3 sm:p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 gap-3"
                 >
-                  <div className="flex items-center gap-4 overflow-hidden">
+                  <div className="flex items-center gap-4 overflow-hidden min-w-0">
                     <div className="hidden sm:flex flex-col gap-1">
-                      <button onClick={() => moveUp(index)} disabled={index === 0} className="p-1 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                        <ArrowUp className="w-3 h-3 text-gray-600 dark:text-gray-400" />
+                      <button type="button" aria-label={t('moveUp')} onClick={() => moveUp(index)} disabled={index === 0} className="p-1 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                        <ArrowUp className="w-3 h-3 text-gray-600 dark:text-gray-400" aria-hidden="true" />
                       </button>
-                      <button onClick={() => moveDown(index)} disabled={index === files.length - 1} className="p-1 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                        <ArrowDown className="w-3 h-3 text-gray-600 dark:text-gray-400" />
+                      <button type="button" aria-label={t('moveDown')} onClick={() => moveDown(index)} disabled={index === files.length - 1} className="p-1 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                        <ArrowDown className="w-3 h-3 text-gray-600 dark:text-gray-400" aria-hidden="true" />
                       </button>
                     </div>
-                    <div className=" inline-flex items-center whitespace-nowrap justify-center w-10 h-10 bg-rose-100 dark:bg-rose-900/30 rounded-lg shrink-0">
-                      <span className="font-bold text-rose-600 dark:text-rose-400">{index + 1}</span>
+                    <div className="inline-flex items-center justify-center w-10 h-10 bg-rose-100 dark:bg-rose-900/30 rounded-lg shrink-0">
+                      <span className="font-bold text-rose-600 dark:text-rose-400">{formatNumber(index + 1, locale)}</span>
                     </div>
-                    <div className="truncate">
-                      <p className="font-medium text-gray-900 dark:text-white truncate">{file.name}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    <div className="truncate text-start">
+                      <p dir="ltr" className="font-medium text-gray-900 dark:text-white truncate">{file.name}</p>
+                      <p dir="ltr" className="text-xs text-gray-500 dark:text-gray-400">{formatFileSize(file.size, locale, 2, units)}</p>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="sm:hidden flex flex-col gap-1 me-2">
-                      <button onClick={() => moveUp(index)} disabled={index === 0} className="p-1 disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
-                      <button onClick={() => moveDown(index)} disabled={index === files.length - 1} className="p-1 disabled:opacity-30"><ArrowDown className="w-4 h-4" /></button>
+                      <button type="button" aria-label={t('moveUp')} onClick={() => moveUp(index)} disabled={index === 0} className="p-1 disabled:opacity-30"><ArrowUp className="w-4 h-4" aria-hidden="true" /></button>
+                      <button type="button" aria-label={t('moveDown')} onClick={() => moveDown(index)} disabled={index === files.length - 1} className="p-1 disabled:opacity-30"><ArrowDown className="w-4 h-4" aria-hidden="true" /></button>
                     </div>
-                    <button onClick={() => removeFile(index)} className="p-2 bg-red-50 dark:bg-red-900/20 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors">
-                      <X className="w-5 h-5" />
+                    <button type="button" aria-label={t('removeFile')} onClick={() => removeFile(index)} className="p-2 bg-red-50 dark:bg-red-900/20 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors">
+                      <X className="w-5 h-5" aria-hidden="true" />
                     </button>
                   </div>
                 </motion.div>

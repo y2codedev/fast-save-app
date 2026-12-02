@@ -4,11 +4,20 @@ import { Button, FileUploader, AudioPlayer } from "@/constants";
 import { useRef, useState, useEffect } from "react";
 import { FiUpload, FiMusic, FiDownload, FiVideo, FiCheck, FiMinimize, FiScissors, FiFilm } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { useLocale, useTranslations } from "next-intl";
+import { formatFileSize } from "@/lib/formatters";
 
 function VideoToAudioConverter() {
   const t = useTranslations('VideoToAudio');
+  const commonT = useTranslations('Common');
+  const locale = useLocale();
+  const units = {
+    bytes: commonT('units.bytes'),
+    kb: commonT('units.kb'),
+    mb: commonT('units.mb'),
+    gb: commonT('units.gb'),
+  };
   const adsenseSlotId = process.env.NEXT_PUBLIC_GOOGLE_ADS_SLOT_ID as string;
   const ffmpegRef = useRef<any>(null);
   const [loaded, setLoaded] = useState(false);
@@ -48,13 +57,15 @@ function VideoToAudioConverter() {
         await loadMediaEngine(ffmpeg);
 
         if (messageRef.current) {
-          messageRef.current.textContent = "🔒 100% Private — Local processor ready!";
+          messageRef.current.textContent = commonT('processorReady');
         }
         setLoaded(true);
       } catch (error) {
         console.error("FFmpeg load error:", error);
         if (messageRef.current) {
-          messageRef.current.textContent = `Error loading processor: ${error instanceof Error ? error.message : String(error)}`;
+          messageRef.current.textContent = commonT('errorLoadingProcessor', {
+            error: error instanceof Error ? error.message : String(error),
+          });
         }
         throw error;
       } finally {
@@ -107,7 +118,7 @@ function VideoToAudioConverter() {
       const { fetchFile } = await import("@ffmpeg/util");
       await ffmpeg.writeFile("input", await fetchFile(videoFile));
       const exitCode = await ffmpeg.exec(["-i", "input", "-q:a", "0", "-map", "a", "output.mp3"]);
-      if (exitCode !== 0) throw new Error("This file could not be converted. Check its format and try another file.");
+      if (exitCode !== 0) throw new Error(commonT('convertFailedCheckFormat'));
 
       const data: any = await ffmpeg.readFile("output.mp3");
       const audioBlob = new Blob([data], { type: "audio/mp3" });
@@ -116,7 +127,11 @@ function VideoToAudioConverter() {
       setConversionStep('complete');
     } catch (error) {
       console.error("Conversion error:", error);
-      if (messageRef.current) messageRef.current.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      if (messageRef.current) {
+        messageRef.current.textContent = commonT('errorWithDetail', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -146,10 +161,10 @@ function VideoToAudioConverter() {
               {t('titleBadge')}
             </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-indigo-900 to-violet-600 dark:from-white dark:via-indigo-200 dark:to-violet-400 bg-clip-text text-transparent mb-3">
+          <div aria-hidden="true" className="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-indigo-900 to-violet-600 dark:from-white dark:via-indigo-200 dark:to-violet-400 bg-clip-text text-transparent mb-3">
             {t('titleMain')}
             <span className="block text-indigo-600 dark:text-indigo-400">{t('titleHighlight')}</span>
-          </h1>
+          </div>
           <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
             {t('subtitle')}
           </p>
@@ -285,8 +300,8 @@ function VideoToAudioConverter() {
                                 {t('fileReady')}
                               </p>
                               <div className="text-sm text-green-700 dark:text-green-300 mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1 min-w-0">
-                                <span className="truncate block" title={videoFile.name}>{videoFile.name}</span>
-                                <span className="flex-shrink-0 whitespace-nowrap opacity-80">({(videoFile.size / (1024 * 1024)).toFixed(2)} MB)</span>
+                                <span dir="ltr" className="truncate block" title={videoFile.name}>{videoFile.name}</span>
+                                <span dir="ltr" className="flex-shrink-0 whitespace-nowrap opacity-80">({formatFileSize(videoFile.size, locale, 2, units)})</span>
                               </div>
                             </div>
                           </div>
@@ -350,16 +365,17 @@ function VideoToAudioConverter() {
                       <a
                         href={audioURL}
                         download={`${videoFile?.name.replace(/\.[^/.]+$/, "")}.mp3`}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                       >
-                        <FiDownload className="h-5 w-5" />
-                        Download MP3
+                        <FiDownload className="h-5 w-5" aria-hidden="true" />
+                        <span>{t('downloadMp3Btn')}</span>
                       </a>
                       <button
+                        type="button"
                         onClick={resetConverter}
-                        className="flex-1 inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-3 px-6 rounded-xl transition-all duration-300"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-3 px-6 rounded-xl transition-all duration-300"
                       >
-                        Convert Another
+                        <span>{t('convertAnotherBtn')}</span>
                       </button>
                     </div>
                   </motion.div>
