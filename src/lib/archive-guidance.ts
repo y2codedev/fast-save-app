@@ -76,9 +76,9 @@ export async function getLocalizedArchiveGuidance(locale: string, config: ZipToo
   const toolKey = pathToToolKey(`/${slug}`);
   const translatedName = catalogT(`${toolKey}.name`);
 
-  const intro = archiveT(`slugs.${slug}.intro`);
-  const step2Name = archiveT(`slugs.${slug}.step2Name`);
-  const step2Text = archiveT(`slugs.${slug}.step2Text`);
+  const intro = archiveT(`slugs.${slug}.intro`, vars);
+  const step2Name = archiveT(`slugs.${slug}.step2Name`, vars);
+  const step2Text = archiveT(`slugs.${slug}.step2Text`, vars);
 
   const steps = [
     { name: archiveT('step1Name'), text: archiveT('step1Text', vars) },
@@ -96,8 +96,8 @@ export async function getLocalizedArchiveGuidance(locale: string, config: ZipToo
 
   const faqs = [
     {
-      question: archiveT(`slugs.${slug}.faqQ`),
-      answer: archiveT(`slugs.${slug}.faqA`),
+      question: archiveT(`slugs.${slug}.faqQ`, vars),
+      answer: archiveT(`slugs.${slug}.faqA`, vars),
     },
     {
       question: archiveT(`groups.${group}.faqQ`, vars),

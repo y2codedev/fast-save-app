@@ -24,12 +24,13 @@ import {
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { pathToToolKey } from '@/lib/tool-i18n';
+import { MEGA_MENU_ITEMS, ZIP_MENU_ITEMS } from '@/constants/data';
 
 type ToolCategory = 'all' | 'pdf' | 'image' | 'media' | 'archive' | 'developer';
 
 const CATEGORY_IDS: ToolCategory[] = ['all', 'pdf', 'image', 'media', 'archive', 'developer'];
 
-const HOMEPAGE_TOOLS = [
+const FEATURED_TOOLS = [
   { href: '/image-compressor', icon: Zap, category: 'image' },
   { href: '/resize-image', icon: ImageIcon, category: 'image' },
   { href: '/bg-remover', icon: Sparkles, category: 'image' },
@@ -53,6 +54,32 @@ const HOMEPAGE_TOOLS = [
   { href: '/data-formatter', icon: Code, category: 'developer' },
 ] as const;
 
+const MENU_CATEGORIES: Record<string, ToolCategory> = {
+  'Video & Audio': 'media',
+  'Image Tools': 'image',
+  'PDF Tools': 'pdf',
+  'Dev Tools': 'developer',
+};
+
+// Search and category counts cover the same individual tools as the header.
+// Keep the shorter featured selection for tool-page recommendations.
+const HOMEPAGE_TOOLS = [
+  ...MEGA_MENU_ITEMS.flatMap((group) =>
+    group.items.map((tool) => ({
+      href: tool.path,
+      icon: tool.icon,
+      category: MENU_CATEGORIES[group.category],
+    }))
+  ),
+  ...ZIP_MENU_ITEMS.flatMap((group) =>
+    group.items.map((tool) => ({
+      href: tool.path,
+      icon: tool.icon,
+      category: 'archive' as const,
+    }))
+  ),
+];
+
 export default function HeroSection({ children }: { children?: React.ReactNode }) {
   const pathname = usePathname();
   const isHome = pathname === '/';
@@ -62,7 +89,7 @@ export default function HeroSection({ children }: { children?: React.ReactNode }
   const [category, setCategory] = useState<ToolCategory>('all');
 
   const localizedTools = useMemo(() => {
-    return HOMEPAGE_TOOLS.map((tool) => {
+    return (isHome ? HOMEPAGE_TOOLS : FEATURED_TOOLS).map((tool) => {
       const key = pathToToolKey(tool.href);
       const title = catalogT(`${key}.name`);
       const description = catalogT(`${key}.shortDesc`);
@@ -74,7 +101,7 @@ export default function HeroSection({ children }: { children?: React.ReactNode }
         searchable: `${title} ${description} ${keywords} ${tool.href.replace('/', '')}`.toLocaleLowerCase(),
       };
     });
-  }, [catalogT]);
+  }, [catalogT, isHome]);
 
   const filteredTools = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();

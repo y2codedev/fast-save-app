@@ -56,12 +56,12 @@ export const ALL_TOOLS = [
 ];
 
 /**
- * Low-volume, pairwise thin archive conversion tools that are set to noindex
- * to protect the site against doorway page and thin content penalties.
+ * Archive routes withheld from search while their editorial guidance is expanded.
+ * Noindex controls search indexing; it does not exempt pages from AdSense review.
  */
 export const NOINDEX_TOOLS = [
   // Working but highly template-similar archive utilities. Keep them available
-  // to users while withholding them from search/AdSense inventory until each
+  // to users while withholding them from search until each
   // page has distinct, tested guidance and examples.
   '/edit-zip',
   '/merge-zip',

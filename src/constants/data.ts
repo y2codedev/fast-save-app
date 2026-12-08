@@ -57,7 +57,7 @@ export const DEFAULT_LEGAL_LINKS: LegalLink[] = [
     {
         id: 2,
         href: '/terms',
-        label: 'Terms of Service'
+        label: 'Terms of Use'
     },
     {
         id: 3,
@@ -72,7 +72,7 @@ export const DEFAULT_LEGAL_LINKS: LegalLink[] = [
     {
         id: 5,
         href: '/file-privacy-security',
-        label: 'File Privacy & Security'
+        label: 'File Privacy & Processing'
     },
 ];
 
