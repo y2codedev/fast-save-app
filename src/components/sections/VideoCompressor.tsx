@@ -6,7 +6,6 @@ import { FiUpload, FiVideo, FiDownload, FiCheck, FiMinimize, FiFilm, FiScissors 
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from '@/i18n/routing';
 import { useLocale, useTranslations } from 'next-intl';
-import PrivacyBadge from '@/components/ui/PrivacyBadge';
 import { formatFileSize, formatPercent } from '@/lib/formatters';
 
 function VideoCompressor() {
@@ -217,7 +216,6 @@ function VideoCompressor() {
           <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
             {t('subtitle')}
           </p>
-          <PrivacyBadge className="mt-4" />
         </motion.div>
 
         <motion.div
@@ -309,10 +307,14 @@ function VideoCompressor() {
                       subtitle={t('uploadSubtitle')}
                       dropText={t('uploadDropText')}
                       browseText={t('uploadBrowseText')}
+                      accept={{
+                        'video/mp4': ['.mp4'],
+                        'video/quicktime': ['.mov'],
+                        'video/webm': ['.webm'],
+                        'video/x-msvideo': ['.avi'],
+                        'video/x-matroska': ['.mkv'],
+                      }}
                     />
-                    <div className="text-center text-gray-500 dark:text-gray-400">
-                      <p>{t('supportedFormats')}</p>
-                    </div>
                   </motion.div>
                 )}
 
@@ -502,38 +504,6 @@ function VideoCompressor() {
           </motion.div>
         </div>
 
-        {/* How to Use Section */}
-        <motion.div
-          className="mt-16 mb-8 text-start max-w-3xl mx-auto"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-        >
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">{t('howToTitle')}</h3>
-          <div className="space-y-4">
-            <div className="flex items-start gap-4 p-4 rounded-xl bg-white/40 dark:bg-gray-800/40 border border-gray-200/50 dark:border-gray-700/50">
-              <div className=" inline-flex items-center whitespace-nowrap justify-center w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold shrink-0">1</div>
-              <div>
-                <h4 className="font-semibold text-gray-900 dark:text-white">{t('howTo1Title')}</h4>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{t('howTo1Desc')}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4 p-4 rounded-xl bg-white/40 dark:bg-gray-800/40 border border-gray-200/50 dark:border-gray-700/50">
-              <div className=" inline-flex items-center whitespace-nowrap justify-center w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold shrink-0">2</div>
-              <div>
-                <h4 className="font-semibold text-gray-900 dark:text-white">{t('howTo2Title')}</h4>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{t('howTo2Desc')}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4 p-4 rounded-xl bg-white/40 dark:bg-gray-800/40 border border-gray-200/50 dark:border-gray-700/50">
-              <div className=" inline-flex items-center whitespace-nowrap justify-center w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold shrink-0">3</div>
-              <div>
-                <h4 className="font-semibold text-gray-900 dark:text-white">{t('howTo3Title')}</h4>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{t('howTo3Desc')}</p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
       </div>
     </div>
   );

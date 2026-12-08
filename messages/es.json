@@ -1177,12 +1177,12 @@
   },
   "FileUploader": {
     "browseText": "Haz clic para explorar o arrastra y suelta",
-    "defaultSubtitle": "Tamaño máximo: {maxMiB} MB • Procesado local",
+    "defaultSubtitle": "Tamaño máximo: {maxMiB} MiB • Procesado local",
     "defaultTitle": "Subir archivo",
     "dropText": "Suelta tu archivo aquí",
     "errors": {
       "emptyFile": "El archivo seleccionado está vacío (0 bytes).",
-      "tooLarge": "El archivo supera el límite de {maxMiB} MB.",
+      "tooLarge": "El archivo supera el límite de {maxMiB} MiB.",
       "unsupportedFormat": "Formato de archivo no compatible con esta herramienta."
     }
   },
@@ -1919,12 +1919,12 @@
     "selectedFilesCount": "{count} archivos PDF listos",
     "step1Desc": "Haz clic en el área de carga o arrastra y suelta múltiples archivos PDF. Puedes seleccionar varios documentos a la vez para unirlos.",
     "step1Title": "Subir PDFs",
-    "step2Desc": "Arrastra y suelta los archivos PDF subidos en la lista para organizarlos en la secuencia exacta en la que deseas que se unan.",
+    "step2Desc": "Usa las flechas arriba y abajo para ordenar archivos PDF completos; las páginas de cada archivo conservan su orden original.",
     "step2Title": "Organizar Orden",
     "step3Desc": "Haz clic en 'Unir PDFs' y espera unos segundos. Un PDF combinado de alta calidad estará disponible para descargar al instante.",
     "step3Title": "Unir y Descargar",
     "subtitle": "Combina múltiples archivos PDF en un solo documento al instante. Gratis, seguro y funciona directamente en tu navegador.",
-    "tip1": "• Arrastra y suelta archivos para reordenarlos",
+    "tip1": "Usa las flechas arriba y abajo para ordenar archivos PDF completos; las páginas de cada archivo conservan su orden original.",
     "titleMain": "Unir archivos PDF",
     "uploadDesc": "Sube tus archivos PDF para combinarlos",
     "uploadTitle": "Subir PDFs"
@@ -3053,7 +3053,7 @@
         },
         {
           "name": "Ajusta el orden",
-          "text": "Usa las flechas para situar portadas, cláusulas y anexos en la posición correcta."
+          "text": "Usa las flechas arriba y abajo para ordenar archivos PDF completos; las páginas de cada archivo conservan su orden original."
         },
         {
           "name": "Combina y descarga",
@@ -3872,12 +3872,8 @@
           "question": "¿Cuánto tarda en comprimir el navegador?"
         },
         {
-          "answer": "Hasta 100 MB por archivo de vídeo.",
+          "answer": "Hasta 100 MiB por archivo de vídeo.",
           "question": "¿Cuál es el límite máximo de peso?"
-        },
-        {
-          "answer": "Jamás — la codificación corre enteramente dentro de tu navegador.",
-          "question": "¿Mis vídeos confidenciales llegan a vuestros servidores?"
         }
       ],
       "features": [
@@ -3890,20 +3886,16 @@
           "title": "Resumen exacto de ahorro"
         },
         {
-          "description": "Soporta archivos MP4, MOV, WebM, AVI y MKV de hasta 100 MB.",
+          "description": "Soporta archivos MP4, MOV, WebM, AVI y MKV de hasta 100 MiB.",
           "title": "Amplia compatibilidad de vídeo"
-        },
-        {
-          "description": "Tus vídeos personales y capturas de pantalla se quedan en la memoria del navegador.",
-          "title": "Cero subidas externas"
         }
       ],
       "h1": "Comprimir Vídeos en el Navegador Sin Subir Grabaciones",
-      "howToDescription": "Carga un vídeo de hasta 100 MB, selecciona nivel y procesa en local.",
+      "howToDescription": "Carga un vídeo de hasta 100 MiB, selecciona nivel y procesa en local.",
       "howToName": "Cómo comprimir un vídeo localmente",
       "howToSteps": [
         {
-          "name": "Sube un vídeo de hasta 100 MB",
+          "name": "Sube un vídeo de hasta 100 MiB",
           "text": "Selecciona un archivo MP4, MOV, WebM, AVI o MKV en tu dispositivo."
         },
         {
@@ -3915,8 +3907,8 @@
           "text": "Una vez completada la codificación en memoria local, descarga tu MP4 aligerado."
         }
       ],
-      "introduction": "Reduce el tamaño de clips pesados para ajustarte a límites de correo, Slack o formularios escolares sin enviar grabaciones privadas a servidores externos. Selecciona compresión Ligera, Equilibrada o Fuerte sobre MP4, MOV, WebM, AVI o MKV hasta 100 MB mediante FFmpeg WebAssembly.",
-      "metaDescription": "Reduce el peso de vídeos MP4, MOV, WebM, AVI y MKV hasta 100 MB eligiendo nivel Ligero, Equilibrado o Fuerte en local mediante FFmpeg WebAssembly.",
+      "introduction": "Reduce el tamaño de tus vídeos para enviarlos por correo, mensajería o plataformas educativas. Elige compresión ligera, equilibrada o fuerte, compara el tamaño y guarda una copia MP4.",
+      "metaDescription": "Reduce el peso de vídeos MP4, MOV, WebM, AVI y MKV hasta 100 MiB eligiendo nivel Ligero, Equilibrado o Fuerte en local mediante FFmpeg WebAssembly.",
       "metaTitle": "Comprimir Vídeo en Tu Navegador — FFmpeg MP4 y MOV Local",
       "privacyNote": "Todo el procesamiento de vídeo ocurre en la memoria local mediante FFmpeg WebAssembly; no subimos grabaciones.",
       "relatedLinks": [
@@ -3939,20 +3931,20 @@
       "schemaFeatures": [
         "Perfiles Ligero, Equilibrado y Fuerte",
         "Codificación local FFmpeg WebAssembly",
-        "Vídeos hasta 100 MB",
+        "Vídeos hasta 100 MiB",
         "Comparativa directa de tamaño"
       ],
       "supportedFormats": [
-        ".mp4, .mov, .webm, .avi, .mkv (hasta 100 MB) -> .mp4 comprimido"
+        ".mp4, .mov, .webm, .avi, .mkv (hasta 100 MiB) -> .mp4 comprimido"
       ],
       "tips": [
         "Los vídeos ya muy comprimidos bajan poco con el nivel Ligero; prueba Equilibrado o Fuerte.",
-        "Mantén el clip en o por debajo de 100 MB para asegurar estabilidad de memoria en WASM.",
+        "Mantén el clip en o por debajo de 100 MiB para asegurar estabilidad de memoria en WASM.",
         "Recortar silencios e intros innecesarias previamente en Recortar Vídeo reduce peso de inmediato."
       ],
       "useCases": [
         "Bajar capturas de pantalla o clips de móvil por debajo de topes de 10 o 25 MB",
-        "Comprimir entregas audiovisuales de hasta 100 MB antes de subirlas a plataformas",
+        "Comprimir entregas audiovisuales de hasta 100 MiB antes de subirlas a plataformas",
         "Aligerar demostraciones cortas de producto sin instalar programas de edición"
       ]
     },
@@ -4771,7 +4763,7 @@
     "strongLabel": "Fuerte",
     "subtitle": "Reduce el tamaño de tus videos en tu navegador. Mantén la calidad ahorrando espacio.",
     "successTitle": "¡Compresión Exitosa!",
-    "supportedFormats": "Formatos compatibles: MP4, AVI, MOV, WEBM (El tamaño máximo depende de su RAM)",
+    "supportedFormats": "MP4, MOV, WebM, AVI o MKV (Máx. 100 MiB)",
     "targetCompression": "Compresión Objetivo",
     "titleBadge": "Compresor de Video Inteligente",
     "titleHighlight": "Reducir Tamaño Gratis",
@@ -4779,7 +4771,7 @@
     "unknown": "Desconocido",
     "uploadBrowseText": "examinar",
     "uploadDropText": "Arrastra y suelta archivos o",
-    "uploadSubtitle": "MP4, MOV, WebM, AVI o MKV (Máx. 100 MB)",
+    "uploadSubtitle": "MP4, MOV, WebM, AVI o MKV (Máx. 100 MiB)",
     "uploadTitle": "Seleccionar Archivo de Video"
   },
   "VideoToAudio": {

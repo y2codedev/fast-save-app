@@ -1177,12 +1177,12 @@
   },
   "FileUploader": {
     "browseText": "Seçmek için tıklayın veya sürükleyip bırakın",
-    "defaultSubtitle": "Maksimum boyut: {maxMiB} MB • Yerel işleme",
+    "defaultSubtitle": "Maksimum boyut: {maxMiB} MiB • Yerel işleme",
     "defaultTitle": "Dosya Yükle",
     "dropText": "Dosyanızı buraya bırakın",
     "errors": {
       "emptyFile": "Seçilen dosya boş (0 bayt).",
-      "tooLarge": "Dosya {maxMiB} MB sınırını aşıyor.",
+      "tooLarge": "Dosya {maxMiB} MiB sınırını aşıyor.",
       "unsupportedFormat": "Bu araç için desteklenmeyen dosya biçimi."
     }
   },
@@ -1919,12 +1919,12 @@
     "selectedFilesCount": "{count} PDF dosyası hazır",
     "step1Desc": "Yükleme alanına tıklayın veya birden fazla PDF dosyasını sürükleyip bırakın. Birleştirmek için aynı anda birden fazla belge seçebilirsiniz.",
     "step1Title": "PDF'leri Yükle",
-    "step2Desc": "Yüklenen PDF dosyalarını listede sürükleyip bırakarak tam olarak birleştirilmelerini istediğiniz sıraya göre düzenleyin.",
+    "step2Desc": "PDF dosyalarının tamamını sıralamak için yukarı ve aşağı oklarını kullanın; her dosyanın içindeki sayfalar özgün sırasını korur.",
     "step2Title": "Sırayı Düzenle",
     "step3Desc": "'PDF'leri Birleştir'e tıklayın ve birkaç saniye bekleyin. Birleştirilmiş yüksek kaliteli bir PDF anında indirilmeye hazır olacaktır.",
     "step3Title": "Birleştir ve İndir",
     "subtitle": "Birden fazla PDF dosyasını anında tek bir belgede birleştirin. Ücretsiz, güvenli ve doğrudan tarayıcınızda çalışır.",
-    "tip1": "• Dosyaları yeniden sıralamak için sürükleyip bırakın",
+    "tip1": "PDF dosyalarının tamamını sıralamak için yukarı ve aşağı oklarını kullanın; her dosyanın içindeki sayfalar özgün sırasını korur.",
     "titleMain": "PDF Dosyalarını Birleştir",
     "uploadDesc": "Birleştirmek için PDF dosyalarınızı yükleyin",
     "uploadTitle": "PDF'leri Yükle"
@@ -3053,7 +3053,7 @@
         },
         {
           "name": "Sıralamayı ayarlayın",
-          "text": "Kapak sayfalarını ve ekleri doğru konuma getirmek için sıralama kontrollerini kullanın."
+          "text": "PDF dosyalarının tamamını sıralamak için yukarı ve aşağı oklarını kullanın; her dosyanın içindeki sayfalar özgün sırasını korur."
         },
         {
           "name": "Birleştirip indirin",
@@ -3872,12 +3872,8 @@
           "question": "Tarayıcıda kodlama ne kadar sürer?"
         },
         {
-          "answer": "100 MB’a kadar video dosyaları doğrudan desteklenir.",
+          "answer": "100 MiB’a kadar video dosyaları doğrudan desteklenir.",
           "question": "Yükleme üst sınırı nedir?"
-        },
-        {
-          "answer": "Hayır — her işlem tamamen bilgisayarınızdaki tarayıcı belleğinde yürütülür.",
-          "question": "Gizli ekran kayıtlarım dışarı gönderiliyor mu?"
         }
       ],
       "features": [
@@ -3890,20 +3886,16 @@
           "title": "Net Tasarruf Göstergesi"
         },
         {
-          "description": "100 MB’a kadar MP4, MOV, WebM, AVI ve MKV dosyalarını doğrudan kabul eder.",
+          "description": "100 MiB’a kadar MP4, MOV, WebM, AVI ve MKV dosyalarını doğrudan kabul eder.",
           "title": "Çoklu Kapsayıcı Desteği"
-        },
-        {
-          "description": "Ekran kayıtlarınız ve kişisel videolarınız tamamen tarayıcı RAM’inde kalır.",
-          "title": "Sıfır Özel Video Yüklemesi"
         }
       ],
       "h1": "Video Dosyalarını Buluta Yüklemeden Tarayıcınızda Sıkıştırın",
-      "howToDescription": "100 MB’a kadar video seçin, sıkıştırma seviyesini belirleyip FFmpeg ile kaydedin.",
+      "howToDescription": "100 MiB’a kadar video seçin, sıkıştırma seviyesini belirleyip FFmpeg ile kaydedin.",
       "howToName": "Video Yerel Olarak Nasıl Sıkıştırılır",
       "howToSteps": [
         {
-          "name": "100 MB altında bir video yükleyin",
+          "name": "100 MiB altında bir video yükleyin",
           "text": "Cihazınızdan bir MP4, MOV, WebM, AVI veya MKV dosyası seçin."
         },
         {
@@ -3915,8 +3907,8 @@
           "text": "Yerel WebAssembly kodlaması tamamlandığında kazanılan alanı görüp MP4 dosyasını indirin."
         }
       ],
-      "introduction": "Büyük video kayıtlarını gizli çekimlerinizi uzak sunuculara göndermeden e-posta, sohbet veya ders yükleme sınırlarının altına indirin. 100 MB’a kadar MP4, MOV, WebM, AVI veya MKV dosyalarında Hafif, Dengeli veya Güçlü profilleri FFmpeg WebAssembly ile tarayıcı belleğinde çalıştırın.",
-      "metaDescription": "100 MB’a kadar MP4, MOV, WebM, AVI ve MKV videolarını FFmpeg WebAssembly ile tarayıcınızda Hafif, Dengeli veya Güçlü ayarlarıyla küçültün.",
+      "introduction": "Videoları e-posta, mesajlaşma veya ders ödevleri için küçültün. Hafif, dengeli veya güçlü sıkıştırmayı seçin, sonuç boyutunu karşılaştırın ve bir MP4 kopyası kaydedin.",
+      "metaDescription": "100 MiB’a kadar MP4, MOV, WebM, AVI ve MKV videolarını FFmpeg WebAssembly ile tarayıcınızda Hafif, Dengeli veya Güçlü ayarlarıyla küçültün.",
       "metaTitle": "Tarayıcıda Video Sıkıştır — Yerel FFmpeg MP4 ve MOV Sıkıştırıcı",
       "privacyNote": "Videonuz yalnızca FFmpeg WebAssembly aracılığıyla tarayıcı belleğinizde işlenir; sunucularımıza hiçbir video ulaşmaz.",
       "relatedLinks": [
@@ -3939,15 +3931,15 @@
       "schemaFeatures": [
         "Hafif, Dengeli ve Güçlü profiller",
         "Yerel FFmpeg WebAssembly kodlaması",
-        "100 MB’a kadar MP4/MOV/WebM/AVI/MKV",
+        "100 MiB’a kadar MP4/MOV/WebM/AVI/MKV",
         "Öncesi/sonrası boyut karşılaştırması"
       ],
       "supportedFormats": [
-        ".mp4, .mov, .webm, .avi, .mkv (100 MB’a kadar) -> sıkıştırılmış .mp4 çıktısı"
+        ".mp4, .mov, .webm, .avi, .mkv (100 MiB’a kadar) -> sıkıştırılmış .mp4 çıktısı"
       ],
       "tips": [
         "Mesajlaşma uygulamalarından gelen önceden sıkıştırılmış videolar Hafif ayarda az küçülebilir; Dengeli veya Güçlü seçin.",
-        "İstemci taraflı WASM bellek kararlılığı için dosyaları 100 MB sınırında tutun.",
+        "İstemci taraflı WASM bellek kararlılığı için dosyaları 100 MiB sınırında tutun.",
         "Sıkıştırmadan önce gereksiz giriş/çıkış sahnelerini Video Kırpıcı ile kesmek boyutu hızla azaltır."
       ],
       "useCases": [
@@ -4771,7 +4763,7 @@
     "strongLabel": "Güçlü",
     "subtitle": "Kalite kaybı olmadan boyutu küçültün.",
     "successTitle": "Başarılı!",
-    "supportedFormats": "Desteklenen formatlar: MP4, AVI, MOV, WEBM (Maksimum boyut RAM'inize bağlıdır)",
+    "supportedFormats": "MP4, MOV, WebM, AVI veya MKV (Maks. 100 MiB)",
     "targetCompression": "Hedef Sıkıştırma",
     "titleBadge": "Video Sıkıştırıcı",
     "titleHighlight": "Ücretsiz",
@@ -4779,7 +4771,7 @@
     "unknown": "Bilinmiyor",
     "uploadBrowseText": "göz atın",
     "uploadDropText": "Dosyaları sürükleyip bırakın veya",
-    "uploadSubtitle": "MP4, MOV, WebM, AVI veya MKV (Maks. 100 MB)",
+    "uploadSubtitle": "MP4, MOV, WebM, AVI veya MKV (Maks. 100 MiB)",
     "uploadTitle": "Video Dosyası Seç"
   },
   "VideoToAudio": {

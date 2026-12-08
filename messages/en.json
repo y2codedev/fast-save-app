@@ -1177,12 +1177,12 @@
   },
   "FileUploader": {
     "browseText": "Click to browse or drag and drop",
-    "defaultSubtitle": "Maximum size: {maxMiB} MB • Processed locally",
+    "defaultSubtitle": "Maximum size: {maxMiB} MiB • Processed locally",
     "defaultTitle": "Upload File",
     "dropText": "Drop your file here",
     "errors": {
       "emptyFile": "The selected file is empty (0 bytes).",
-      "tooLarge": "File exceeds the {maxMiB} MB limit.",
+      "tooLarge": "File exceeds the {maxMiB} MiB limit.",
       "unsupportedFormat": "Unsupported file format for this tool."
     }
   },
@@ -1919,12 +1919,12 @@
     "selectedFilesCount": "{count} PDF files ready",
     "step1Desc": "Click the upload area or drag & drop multiple PDF files. You can select multiple documents at once for merging.",
     "step1Title": "Upload PDFs",
-    "step2Desc": "Drag and drop the uploaded PDF files in the list to arrange them in the exact sequence you want them merged.",
+    "step2Desc": "Use the up and down arrows to reorder whole PDF files; pages within each file keep their original order.",
     "step2Title": "Arrange Order",
     "step3Desc": "Click 'Merge PDFs' and wait a few seconds. A combined high-quality PDF will be instantly available for download.",
     "step3Title": "Merge & Download",
     "subtitle": "Combine multiple PDF files into a single document instantly. Free, secure, and works directly in your browser.",
-    "tip1": "• Drag and drop files to reorder them",
+    "tip1": "Use the up and down arrows to reorder whole PDF files; pages within each file keep their original order.",
     "titleMain": "Merge PDF Files Online",
     "uploadDesc": "Upload your PDF files to merge them",
     "uploadTitle": "Upload PDFs"
@@ -3053,7 +3053,7 @@
         },
         {
           "name": "Arrange document order",
-          "text": "Use the up and down ordering controls to place title pages, clauses, or appendices in exact sequence."
+          "text": "Use the up and down arrows to reorder whole PDF files; pages within each file keep their original order."
         },
         {
           "name": "Compile and download",
@@ -3872,12 +3872,8 @@
           "question": "How long does encoding take in the browser?"
         },
         {
-          "answer": "Videos up to 100 MB are supported directly inside modern desktop and mobile browsers.",
+          "answer": "Videos up to 100 MiB are supported directly inside modern desktop and mobile browsers.",
           "question": "What is the upload ceiling?"
-        },
-        {
-          "answer": "No — every encoding pass executes completely locally in browser RAM.",
-          "question": "Do confidential screen recordings ever upload externally?"
         }
       ],
       "features": [
@@ -3890,21 +3886,17 @@
           "title": "Byte-Size Savings Readout"
         },
         {
-          "description": "Accepts MP4, MOV, WebM, AVI, and MKV videos up to 100 MB directly inside modern browsers.",
+          "description": "Accepts MP4, MOV, WebM, AVI, and MKV videos up to 100 MiB directly inside modern browsers.",
           "title": "Multi-Container Input Support"
-        },
-        {
-          "description": "Personal recordings, screen captures, and client clips compress strictly inside browser memory.",
-          "title": "Zero Private Video Uploads"
         }
       ],
       "h1": "Compress Video Files in Your Browser Without Cloud Uploads",
-      "howToDescription": "Select a video up to 100 MB, choose a preset, run FFmpeg WebAssembly, and save.",
+      "howToDescription": "Select a video up to 100 MiB, choose a preset, run FFmpeg WebAssembly, and save.",
       "howToName": "How to Compress a Video Locally",
       "howToSteps": [
         {
-          "name": "Upload a video under 100 MB",
-          "text": "Drop an MP4, MOV, WebM, AVI, or MKV file (up to 100 MB) into the selector."
+          "name": "Upload a video under 100 MiB",
+          "text": "Drop an MP4, MOV, WebM, AVI, or MKV file (up to 100 MiB) into the selector."
         },
         {
           "name": "Pick Light, Balanced, or Strong",
@@ -3915,8 +3907,8 @@
           "text": "Wait for local WebAssembly encoding to complete, inspect new megabytes saved, and download cleanly."
         }
       ],
-      "introduction": "Reduce video file sizes down to chat, Discord, email, or LMS upload caps without queuing private recordings onto external servers. Select Light, Balanced, or Strong presets and shrink MP4, MOV, WebM, AVI, or MKV videos up to 100 MB directly in browser memory via FFmpeg WebAssembly.",
-      "metaDescription": "Shrink MP4, MOV, WebM, AVI, and MKV videos up to 100 MB with Light, Balanced, or Strong presets directly in your browser via FFmpeg WebAssembly.",
+      "introduction": "Reduce video file sizes for email, messaging, or course submissions. Choose Light, Balanced, or Strong compression, compare the resulting size, and save an MP4 copy.",
+      "metaDescription": "Shrink MP4, MOV, WebM, AVI, and MKV videos up to 100 MiB with Light, Balanced, or Strong presets directly in your browser via FFmpeg WebAssembly.",
       "metaTitle": "Compress Video Online Free — Browser FFmpeg MP4 & MOV Compressor",
       "privacyNote": "Your video bytes are processed solely inside local browser memory via FFmpeg WebAssembly; no video ever reaches our servers.",
       "relatedLinks": [
@@ -3939,15 +3931,15 @@
       "schemaFeatures": [
         "Light, Balanced & Strong presets",
         "FFmpeg WebAssembly local encoding",
-        "Up to 100 MB MP4/MOV/WebM/AVI/MKV",
+        "Up to 100 MiB MP4/MOV/WebM/AVI/MKV",
         "Before/after byte comparison"
       ],
       "supportedFormats": [
-        ".mp4, .mov, .webm, .avi, .mkv (up to 100 MB) -> compressed .mp4 output"
+        ".mp4, .mov, .webm, .avi, .mkv (up to 100 MiB) -> compressed .mp4 output"
       ],
       "tips": [
         "Already tightly encoded short videos may not compress much under Light; switch to Balanced/Strong or trim extra footage first.",
-        "Keep files at or below 100 MB because client-side WASM encoding holds buffers in browser memory.",
+        "Keep files at or below 100 MiB because client-side WASM encoding holds buffers in browser memory.",
         "Removing unused intro/outro sections first in Video Trimmer often shrinks file size faster than compression alone."
       ],
       "useCases": [
@@ -4771,7 +4763,7 @@
     "strongLabel": "Strong",
     "subtitle": "Shrink your video files directly in your browser. Maintain quality while saving storage space.",
     "successTitle": "Compression Successful!",
-    "supportedFormats": "Supported formats: MP4, AVI, MOV, WEBM (Max size depends on your RAM)",
+    "supportedFormats": "MP4, MOV, WebM, AVI, or MKV (Max. 100 MiB)",
     "targetCompression": "Target Compression",
     "titleBadge": "Smart Video Compressor",
     "titleHighlight": "Reduce File Size Free",
@@ -4779,7 +4771,7 @@
     "unknown": "Unknown",
     "uploadBrowseText": "browse",
     "uploadDropText": "Drag & drop files or",
-    "uploadSubtitle": "MP4, MOV, WebM, AVI, or MKV (Max. 100 MB)",
+    "uploadSubtitle": "MP4, MOV, WebM, AVI, or MKV (Max. 100 MiB)",
     "uploadTitle": "Select Video File"
   },
   "VideoToAudio": {

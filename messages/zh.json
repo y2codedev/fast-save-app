@@ -1177,12 +1177,12 @@
   },
   "FileUploader": {
     "browseText": "点击浏览或拖放文件",
-    "defaultSubtitle": "最大文件大小：{maxMiB} MB • 本地处理",
+    "defaultSubtitle": "最大文件大小：{maxMiB} MiB • 本地处理",
     "defaultTitle": "上传文件",
     "dropText": "将文件拖放到此处",
     "errors": {
       "emptyFile": "所选文件为空（0 字节）。",
-      "tooLarge": "文件大小超过了 {maxMiB} MB 的限制。",
+      "tooLarge": "文件大小超过了 {maxMiB} MiB 的限制。",
       "unsupportedFormat": "该工具不支持此文件格式。"
     }
   },
@@ -1919,12 +1919,12 @@
     "selectedFilesCount": "已选择 {count} 个 PDF 文件",
     "step1Desc": "单击上传区域或拖放多个 PDF 文件。您可以一次选择多个文档进行合并。",
     "step1Title": "上传 PDF",
-    "step2Desc": "在列表中拖放上传的 PDF 文件，按您希望它们合并的确切顺序进行排列。",
+    "step2Desc": "使用上下箭头调整整个 PDF 文件的顺序；每个文件内部的页面保持原有顺序。",
     "step2Title": "排列顺序",
     "step3Desc": "单击“合并 PDF”并等待几秒钟。即可立即下载高质量的合并 PDF 文件。",
     "step3Title": "合并与下载",
     "subtitle": "立即将多个 PDF 文件合并为一个文档。免费、安全，直接在浏览器中运行。",
-    "tip1": "• 拖放文件以重新排序",
+    "tip1": "使用上下箭头调整整个 PDF 文件的顺序；每个文件内部的页面保持原有顺序。",
     "titleMain": "合并 PDF 文件",
     "uploadDesc": "上传您的 PDF 文件以进行合并",
     "uploadTitle": "上传 PDF"
@@ -3053,7 +3053,7 @@
         },
         {
           "name": "排列文件顺序",
-          "text": "利用上下调节按钮让封面、正文与附件按正确次序排列。"
+          "text": "使用上下箭头调整整个 PDF 文件的顺序；每个文件内部的页面保持原有顺序。"
         },
         {
           "name": "开始合并并保存",
@@ -3872,12 +3872,8 @@
           "question": "在网页本地转码需要多久？"
         },
         {
-          "answer": "桌面端与现代移动端浏览器均支持导入最大 100 MB 的视频文件。",
+          "answer": "桌面端与现代移动端浏览器均支持导入最大 100 MiB 的视频文件。",
           "question": "最大支持多大的原视频文件？"
-        },
-        {
-          "answer": "绝对安全，所有压制计算完全发生于您的本地内存。",
-          "question": "机密会议录像或生活视频安全吗？"
         }
       ],
       "features": [
@@ -3890,20 +3886,16 @@
           "title": "明确的前后兆字节对比"
         },
         {
-          "description": "支持读取 100 MB 以内的 MP4、MOV、WebM、AVI 与 MKV 视频。",
+          "description": "支持读取 100 MiB 以内的 MP4、MOV、WebM、AVI 与 MKV 视频。",
           "title": "兼容五大常见视频封装"
-        },
-        {
-          "description": "个人相机片段与教学录屏完全停留于您的本机内存之中。",
-          "title": "私人录屏绝不上网中转"
         }
       ],
       "h1": "在浏览器本地无上传压缩减小 MP4 等常见视频体积",
-      "howToDescription": "选取不超过 100 MB 的视频，挑选压缩档位并等待本地 WASM 转码保存。",
+      "howToDescription": "选取不超过 100 MiB 的视频，挑选压缩档位并等待本地 WASM 转码保存。",
       "howToName": "如何本地安全压缩视频",
       "howToSteps": [
         {
-          "name": "导入 100 MB 内视频",
+          "name": "导入 100 MiB 内视频",
           "text": "从设备选取一个 MP4、MOV、WebM、AVI 或 MKV 文件。"
         },
         {
@@ -3915,8 +3907,8 @@
           "text": "待本地 FFmpeg WebAssembly 编码完成，对比压缩后大小并下载新 MP4。"
         }
       ],
-      "introduction": "把超出邮箱、即时通讯工具或作业提交大小限制的视频直接在本地电脑瘦身，私人录屏与拍摄原片全程不上云。支持 100 MB 以内的 MP4、MOV、WebM、AVI 与 MKV 格式，并提供轻度、平衡与强力三种实用预设由 FFmpeg WebAssembly 本地压制。",
-      "metaDescription": "无需上传私密视频，直接在浏览器里使用 FFmpeg WebAssembly 将 100 MB 内 MP4、MOV、WebM、AVI 和 MKV 按轻度、平衡或强力预设瘦身压缩。",
+      "introduction": "缩小视频以便通过邮件、聊天或教学平台发送。选择轻度、均衡或强力压缩，比较输出大小，再保存 MP4 副本。",
+      "metaDescription": "无需上传私密视频，直接在浏览器里使用 FFmpeg WebAssembly 将 100 MiB 内 MP4、MOV、WebM、AVI 和 MKV 按轻度、平衡或强力预设瘦身压缩。",
       "metaTitle": "浏览器本地视频压缩 — FFmpeg WebAssembly 免费缩小 MP4/MOV",
       "privacyNote": "您的视频数据全程借助 FFmpeg WebAssembly 在本机浏览器内存完成转码，绝无上传任何服务器。",
       "relatedLinks": [
@@ -3939,15 +3931,15 @@
       "schemaFeatures": [
         "轻度/平衡/强力三档预设",
         "浏览器 FFmpeg WebAssembly 本地压制",
-        "支持 ≤ 100 MB MP4/MOV/WebM/AVI/MKV",
+        "支持 ≤ 100 MiB MP4/MOV/WebM/AVI/MKV",
         "压缩前后体积直接对照"
       ],
       "supportedFormats": [
-        ".mp4、.mov、.webm、.avi、.mkv（上限 100 MB）-> 压缩版 .mp4"
+        ".mp4、.mov、.webm、.avi、.mkv（上限 100 MiB）-> 压缩版 .mp4"
       ],
       "tips": [
         "若原本视频在社交软件转发时已被重度压过，选“轻度”可能变化不大，建议改为“平衡”或“强力”档，或先剪掉冗长片段。",
-        "因浏览器 WebAssembly 需在本地内存分配缓冲区，单视频请控制在 100 MB 以内。",
+        "因浏览器 WebAssembly 需在本地内存分配缓冲区，单视频请控制在 100 MiB 以内。",
         "先利用“视频剪辑裁剪”去掉片头废片往往是最省流量的减肥手段。"
       ],
       "useCases": [
@@ -4771,7 +4763,7 @@
     "strongLabel": "强力压缩",
     "subtitle": "在浏览器中直接缩小视频文件，保持高质量。",
     "successTitle": "压缩成功！",
-    "supportedFormats": "支持的格式：MP4、AVI、MOV、WEBM（最大大小取决于您的 RAM）",
+    "supportedFormats": "支持 MP4、MOV、WebM、AVI 或 MKV（最大 100 MiB）",
     "targetCompression": "目标压缩率",
     "titleBadge": "智能视频压缩器",
     "titleHighlight": "免费缩小体积",
@@ -4779,7 +4771,7 @@
     "unknown": "未知",
     "uploadBrowseText": "浏览",
     "uploadDropText": "拖放文件或",
-    "uploadSubtitle": "支持 MP4、MOV、WebM、AVI 或 MKV（最大 100 MB）",
+    "uploadSubtitle": "支持 MP4、MOV、WebM、AVI 或 MKV（最大 100 MiB）",
     "uploadTitle": "选择视频文件"
   },
   "VideoToAudio": {

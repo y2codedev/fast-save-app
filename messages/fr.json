@@ -1177,12 +1177,12 @@
   },
   "FileUploader": {
     "browseText": "Cliquez pour parcourir ou glissez-déposez",
-    "defaultSubtitle": "Taille maximale : {maxMiB} Mo • Traitement local",
+    "defaultSubtitle": "Taille maximale : {maxMiB} MiB • Traitement local",
     "defaultTitle": "Importer un fichier",
     "dropText": "Déposez votre fichier ici",
     "errors": {
       "emptyFile": "Le fichier sélectionné est vide (0 octet).",
-      "tooLarge": "Le fichier dépasse la limite de {maxMiB} Mo.",
+      "tooLarge": "Le fichier dépasse la limite de {maxMiB} MiB.",
       "unsupportedFormat": "Format de fichier non pris en charge par cet outil."
     }
   },
@@ -1919,12 +1919,12 @@
     "selectedFilesCount": "{count} fichiers PDF prêts",
     "step1Desc": "Cliquez sur la zone de téléchargement ou glissez et déposez plusieurs fichiers PDF. Vous pouvez sélectionner plusieurs documents à la fois pour les fusionner.",
     "step1Title": "Uploader des PDFs",
-    "step2Desc": "Glissez et déposez les fichiers PDF téléchargés dans la liste pour les organiser dans la séquence exacte dans laquelle vous souhaitez les fusionner.",
+    "step2Desc": "Utilisez les flèches haut et bas pour réordonner les fichiers PDF entiers ; les pages de chaque fichier gardent leur ordre initial.",
     "step2Title": "Organiser l'Ordre",
     "step3Desc": "Cliquez sur 'Fusionner PDF' et attendez quelques secondes. Un PDF combiné de haute qualité sera instantanément disponible au téléchargement.",
     "step3Title": "Fusionner et Télécharger",
     "subtitle": "Combinez plusieurs fichiers PDF en un seul document instantanément. Gratuit, sécurisé et fonctionne directement dans votre navigateur.",
-    "tip1": "• Glissez et déposez les fichiers pour les réorganiser",
+    "tip1": "Utilisez les flèches haut et bas pour réordonner les fichiers PDF entiers ; les pages de chaque fichier gardent leur ordre initial.",
     "titleMain": "Fusionner des PDF",
     "uploadDesc": "Uploadez vos fichiers PDF pour les fusionner",
     "uploadTitle": "Uploader des PDFs"
@@ -3053,7 +3053,7 @@
         },
         {
           "name": "Réorganiser la séquence",
-          "text": "Placez pages de garde et annexes dans l’ordre voulu grâce aux contrôles."
+          "text": "Utilisez les flèches haut et bas pour réordonner les fichiers PDF entiers ; les pages de chaque fichier gardent leur ordre initial."
         },
         {
           "name": "Assembler et télécharger",
@@ -3872,12 +3872,8 @@
           "question": "Combien de temps dure l’encodage ?"
         },
         {
-          "answer": "Jusqu’à 100 Mo par vidéo.",
+          "answer": "Jusqu’à 100 MiB par vidéo.",
           "question": "Quel poids maximum est autorisé ?"
-        },
-        {
-          "answer": "Oui, chaque image vidéo est encodée en local sur votre machine.",
-          "question": "Mes enregistrements restent-ils confidentiels ?"
         }
       ],
       "features": [
@@ -3890,20 +3886,16 @@
           "title": "Bilan de taille immédiat"
         },
         {
-          "description": "Accepte MP4, MOV, WebM, AVI et MKV jusqu’à 100 Mo en local.",
+          "description": "Accepte MP4, MOV, WebM, AVI et MKV jusqu’à 100 MiB en local.",
           "title": "Conteneurs vidéo courants"
-        },
-        {
-          "description": "Captures d’écran et rushs personnels restent dans la RAM de votre navigateur.",
-          "title": "Aucune vidéo transférée"
         }
       ],
       "h1": "Compresser Vos Vidéos Localement Sans Envoi Serveur",
-      "howToDescription": "Importez une vidéo jusqu’à 100 Mo, choisissez le niveau et téléchargez.",
+      "howToDescription": "Importez une vidéo jusqu’à 100 MiB, choisissez le niveau et téléchargez.",
       "howToName": "Comment compresser une vidéo localement",
       "howToSteps": [
         {
-          "name": "Sélectionner un fichier (max 100 Mo)",
+          "name": "Sélectionner un fichier (max 100 MiB)",
           "text": "Ajoutez une vidéo MP4, MOV, WebM, AVI ou MKV depuis votre appareil."
         },
         {
@@ -3915,9 +3907,9 @@
           "text": "Attendez la fin de l’encodage WASM et téléchargez votre MP4 allégé."
         }
       ],
-      "introduction": "Allégez vos vidéos pour respecter les plafonds d’e-mail, Discord ou portails scolaires sans jamais expédier vos enregistrements privés en ligne. Choisissez entre Léger, Équilibré ou Fort pour vos fichiers MP4, MOV, WebM, AVI ou MKV jusqu’à 100 Mo grâce à FFmpeg WebAssembly.",
-      "metaDescription": "Réduisez le poids de vidéos MP4, MOV, WebM, AVI et MKV jusqu’à 100 Mo avec profils Léger, Équilibré ou Fort en local via FFmpeg WebAssembly.",
-      "metaTitle": "Compresser une Vidéo dans le Navigateur — FFmpeg Local 100 Mo",
+      "introduction": "Réduisez la taille de vos vidéos pour les e-mails, la messagerie ou les cours. Choisissez une compression légère, équilibrée ou forte, comparez le résultat et enregistrez une copie MP4.",
+      "metaDescription": "Réduisez le poids de vidéos MP4, MOV, WebM, AVI et MKV jusqu’à 100 MiB avec profils Léger, Équilibré ou Fort en local via FFmpeg WebAssembly.",
+      "metaTitle": "Compresser une Vidéo dans le Navigateur — FFmpeg Local 100 MiB",
       "privacyNote": "Votre vidéo reste uniquement en mémoire locale via FFmpeg WebAssembly et n’est jamais envoyée sur Internet.",
       "relatedLinks": [
         {
@@ -3939,15 +3931,15 @@
       "schemaFeatures": [
         "Profils Léger, Équilibré et Fort",
         "Encodage FFmpeg WebAssembly",
-        "Vidéos jusqu’à 100 Mo",
+        "Vidéos jusqu’à 100 MiB",
         "Suivi exact du gain en Mo"
       ],
       "supportedFormats": [
-        ".mp4, .mov, .webm, .avi, .mkv (jusqu’à 100 Mo) -> .mp4 compressé"
+        ".mp4, .mov, .webm, .avi, .mkv (jusqu’à 100 MiB) -> .mp4 compressé"
       ],
       "tips": [
         "Une vidéo déjà très compressée réduit peu en mode Léger : passez en Équilibré ou Fort.",
-        "Respectez le plafond de 100 Mo afin de préserver la mémoire allouée au moteur WebAssembly.",
+        "Respectez le plafond de 100 MiB afin de préserver la mémoire allouée au moteur WebAssembly.",
         "Couper les temps morts d’intro/outro dans Couper Vidéo diminue aussi la taille très vite."
       ],
       "useCases": [
@@ -4771,7 +4763,7 @@
     "strongLabel": "Forte",
     "subtitle": "Réduisez la taille de vos vidéos dans votre navigateur sans perte de qualité.",
     "successTitle": "Compression Réussie !",
-    "supportedFormats": "Formats pris en charge : MP4, AVI, MOV, WEBM (La taille maximale dépend de votre RAM)",
+    "supportedFormats": "MP4, MOV, WebM, AVI ou MKV (Max. 100 MiB)",
     "targetCompression": "Compression Cible",
     "titleBadge": "Compresseur Vidéo Intelligent",
     "titleHighlight": "Réduire la Taille",
@@ -4779,7 +4771,7 @@
     "unknown": "Inconnu",
     "uploadBrowseText": "parcourir",
     "uploadDropText": "Glissez-déposez des fichiers ou",
-    "uploadSubtitle": "MP4, MOV, WebM, AVI ou MKV (Max. 100 Mo)",
+    "uploadSubtitle": "MP4, MOV, WebM, AVI ou MKV (Max. 100 MiB)",
     "uploadTitle": "Sélectionner un fichier vidéo"
   },
   "VideoToAudio": {

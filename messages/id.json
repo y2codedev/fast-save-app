@@ -1177,12 +1177,12 @@
   },
   "FileUploader": {
     "browseText": "Klik untuk memilih atau seret dan lepas",
-    "defaultSubtitle": "Ukuran maksimum: {maxMiB} MB • Diproses lokal",
+    "defaultSubtitle": "Ukuran maksimum: {maxMiB} MiB • Diproses lokal",
     "defaultTitle": "Unggah File",
     "dropText": "Lepaskan file Anda di sini",
     "errors": {
       "emptyFile": "File yang dipilih kosong (0 byte).",
-      "tooLarge": "File melebihi batas {maxMiB} MB.",
+      "tooLarge": "File melebihi batas {maxMiB} MiB.",
       "unsupportedFormat": "Format file tidak didukung untuk alat ini."
     }
   },
@@ -1919,12 +1919,12 @@
     "selectedFilesCount": "{count} file PDF siap",
     "step1Desc": "Klik area unggah atau seret & lepas beberapa file PDF. Anda dapat memilih beberapa dokumen sekaligus untuk digabungkan.",
     "step1Title": "Unggah PDF",
-    "step2Desc": "Seret dan lepas file PDF yang diunggah dalam daftar untuk mengaturnya dalam urutan persis seperti yang Anda inginkan saat digabungkan.",
+    "step2Desc": "Gunakan panah atas dan bawah untuk mengurutkan seluruh file PDF; halaman dalam setiap file tetap dalam urutan aslinya.",
     "step2Title": "Atur Urutan",
     "step3Desc": "Klik 'Gabungkan PDF' dan tunggu beberapa detik. PDF gabungan berkualitas tinggi akan langsung tersedia untuk diunduh.",
     "step3Title": "Gabungkan & Unduh",
     "subtitle": "Gabungkan beberapa file PDF menjadi satu dokumen secara instan. Gratis, aman, dan bekerja langsung di browser Anda.",
-    "tip1": "• Seret dan lepas file untuk menyusun ulangnya",
+    "tip1": "Gunakan panah atas dan bawah untuk mengurutkan seluruh file PDF; halaman dalam setiap file tetap dalam urutan aslinya.",
     "titleMain": "Gabungkan File PDF",
     "uploadDesc": "Unggah file PDF Anda untuk digabungkan",
     "uploadTitle": "Unggah PDF"
@@ -3053,7 +3053,7 @@
         },
         {
           "name": "Atur posisi dokumen",
-          "text": "Gunakan tombol naik/turun untuk menempatkan sampul dan lampiran sesuai urutan."
+          "text": "Gunakan panah atas dan bawah untuk mengurutkan seluruh file PDF; halaman dalam setiap file tetap dalam urutan aslinya."
         },
         {
           "name": "Gabungkan & unduh",
@@ -3872,12 +3872,8 @@
           "question": "Berapa lama proses kompresinya?"
         },
         {
-          "answer": "Video hingga 100 MB didukung langsung di browser desktop maupun ponsel modern.",
+          "answer": "Video hingga 100 MiB didukung langsung di browser desktop maupun ponsel modern.",
           "question": "Berapa batas ukuran unggahan maksimal?"
-        },
-        {
-          "answer": "Tidak pernah — semua proses dijalankan secara lokal di perangkat Anda.",
-          "question": "Apakah rekaman rahasia saya dikirim keluar?"
         }
       ],
       "features": [
@@ -3890,20 +3886,16 @@
           "title": "Ringkasan Selisih Ukuran"
         },
         {
-          "description": "Mendukung file video MP4, MOV, WebM, AVI, dan MKV hingga 100 MB di browser.",
+          "description": "Mendukung file video MP4, MOV, WebM, AVI, dan MKV hingga 100 MiB di browser.",
           "title": "Dukungan Format Luas"
-        },
-        {
-          "description": "Video pribadi maupun rekaman layar Anda tidak pernah keluar dari memori browser.",
-          "title": "Tanpa Unggah Rekaman"
         }
       ],
       "h1": "Kompres File Video di Browser Tanpa Mengunggah ke Server",
-      "howToDescription": "Unggah video hingga 100 MB, pilih tingkat kompresi, proses via FFmpeg, lalu unduh.",
+      "howToDescription": "Unggah video hingga 100 MiB, pilih tingkat kompresi, proses via FFmpeg, lalu unduh.",
       "howToName": "Cara Mengompres Video Secara Lokal",
       "howToSteps": [
         {
-          "name": "Pilih video maksimal 100 MB",
+          "name": "Pilih video maksimal 100 MiB",
           "text": "Unggah file MP4, MOV, WebM, AVI, atau MKV dari perangkat Anda."
         },
         {
@@ -3915,8 +3907,8 @@
           "text": "Setelah pengkodean lokal selesai, cek penghematan ukuran lalu unduh MP4 baru."
         }
       ],
-      "introduction": "Kecilkan ukuran video besar agar lolos batas lampiran email, obrolan tim, atau portal unggahan tanpa mengirimkan rekaman pribadi ke pihak ketiga. Pilih preset Ringan, Seimbang, atau Kuat untuk file MP4, MOV, WebM, AVI, atau MKV hingga 100 MB di FFmpeg WebAssembly.",
-      "metaDescription": "Perkecil ukuran video MP4, MOV, WebM, AVI, dan MKV hingga 100 MB memakai mode Ringan, Seimbang, atau Kuat lewat FFmpeg WebAssembly di browser.",
+      "introduction": "Perkecil video untuk email, pesan, atau tugas belajar. Pilih kompresi ringan, seimbang, atau kuat, bandingkan ukuran hasilnya, lalu simpan salinan MP4.",
+      "metaDescription": "Perkecil ukuran video MP4, MOV, WebM, AVI, dan MKV hingga 100 MiB memakai mode Ringan, Seimbang, atau Kuat lewat FFmpeg WebAssembly di browser.",
       "metaTitle": "Kompres Video di Browser — Perkecil MP4 & MOV Lokal FFmpeg",
       "privacyNote": "Seluruh penyandian video berjalan murni di memori browser via FFmpeg WebAssembly tanpa pengiriman ke server.",
       "relatedLinks": [
@@ -3939,15 +3931,15 @@
       "schemaFeatures": [
         "Preset Ringan, Seimbang & Kuat",
         "Encoding FFmpeg WebAssembly lokal",
-        "Dukung 100 MB MP4/MOV/WebM/AVI/MKV",
+        "Dukung 100 MiB MP4/MOV/WebM/AVI/MKV",
         "Perbandingan ukuran sebelum/sesudah"
       ],
       "supportedFormats": [
-        ".mp4, .mov, .webm, .avi, .mkv (maks. 100 MB) -> hasil .mp4 terkompresi"
+        ".mp4, .mov, .webm, .avi, .mkv (maks. 100 MiB) -> hasil .mp4 terkompresi"
       ],
       "tips": [
         "Video yang sudah terkompresi ketat dari aplikasi chat mungkin tidak menyusut banyak di mode Ringan — pilih Seimbang atau Kuat.",
-        "Jaga ukuran input di bawah 100 MB agar memori WebAssembly di browser tetap mencukupi.",
+        "Jaga ukuran input di bawah 100 MiB agar memori WebAssembly di browser tetap mencukupi.",
         "Membuang bagian pembuka/penutup di Pemotong Video sebelum dikompres mempercepat penurunan ukuran."
       ],
       "useCases": [
@@ -4771,7 +4763,7 @@
     "strongLabel": "Kuat",
     "subtitle": "Kurangi ukuran file tanpa kehilangan kualitas.",
     "successTitle": "Berhasil!",
-    "supportedFormats": "Format yang didukung: MP4, AVI, MOV, WEBM (Ukuran maksimal tergantung pada RAM Anda)",
+    "supportedFormats": "MP4, MOV, WebM, AVI, atau MKV (Maks. 100 MiB)",
     "targetCompression": "Target Kompresi",
     "titleBadge": "Kompresor Video",
     "titleHighlight": "Gratis",
@@ -4779,7 +4771,7 @@
     "unknown": "Tidak Diketahui",
     "uploadBrowseText": "telusuri",
     "uploadDropText": "Seret & lepas file atau",
-    "uploadSubtitle": "MP4, MOV, WebM, AVI, atau MKV (Maks. 100 MB)",
+    "uploadSubtitle": "MP4, MOV, WebM, AVI, atau MKV (Maks. 100 MiB)",
     "uploadTitle": "Pilih File Video"
   },
   "VideoToAudio": {

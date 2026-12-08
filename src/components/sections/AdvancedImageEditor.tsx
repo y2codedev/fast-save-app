@@ -245,28 +245,6 @@ export default function AdvancedImageEditor() {
     { id: 'convert', icon: ImageIcon, label: 'Convert' },
   ] as const;
 
-  const renderHowToUse = () => (
-    <div className="text-center mb-12 mt-16 max-w-4xl mx-auto px-4">
-      <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-8">{t('howToTitle')}</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-full inline-flex items-center whitespace-nowrap justify-center font-bold text-xl mx-auto mb-4">1</div>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('step1Title')}</h3>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">{t('step1Desc')}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-full inline-flex items-center whitespace-nowrap justify-center font-bold text-xl mx-auto mb-4">2</div>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('step2Title')}</h3>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">{t('step2Desc')}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-full inline-flex items-center whitespace-nowrap justify-center font-bold text-xl mx-auto mb-4">3</div>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('step3Title')}</h3>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">{t('step3Desc')}</p>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <>
@@ -290,7 +268,6 @@ export default function AdvancedImageEditor() {
             <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('uploadTitle')}</h3>
             <p className="text-gray-500 dark:text-gray-400">{t('uploadDesc')}</p>
           </div>
-          {renderHowToUse()}
         </div>
       ) : (
         <div className="bg-gray-50 dark:bg-gray-900 py-8 px-4 w-full">
@@ -481,7 +458,6 @@ export default function AdvancedImageEditor() {
               </div>
             </div>
           </div>
-          {renderHowToUse()}
         </div>
       )}
     </>
