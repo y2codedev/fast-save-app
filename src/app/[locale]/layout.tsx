@@ -47,9 +47,6 @@ export async function generateMetadata({ params }: { params: Promise<{locale: st
 
   return {
     metadataBase: new URL(siteUrl),
-    other: {
-      "google-adsense-account": ADS_CLIENT_ID,
-    },
     title: {
       default: pageTitle,
       template: '%s',
@@ -146,8 +143,9 @@ export default async function RootLayout({
     suppressHydrationWarning
   >
   <head>
+    {/* Keep ownership verification in the initial head, outside streamed metadata. */}
+    <meta name="google-adsense-account" content={ADS_CLIENT_ID} />
     <link rel="manifest" href="/manifest.webmanifest" />
-    {/* Ownership remains verifiable through metadata and ads.txt. Delivery is consent-gated. */}
   </head>
   <body className="overflow-x-hidden min-h-screen flex flex-col" suppressHydrationWarning>
         <Script id="register-sw" strategy="afterInteractive">
